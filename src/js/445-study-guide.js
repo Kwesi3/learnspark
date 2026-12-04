@@ -109,7 +109,7 @@ function sgRender(){
       <div class="tb-sub" style="color:rgba(255,255,255,.9)">SOL ${st.code} · Study guide</div></div>
     </div>
     <div class="act-body">${sgPath(0)}
-      <div class="qc sg-card">${body}
+      <div class="qc sg-card"><div class="sg-sparky"><span id="sgM">${mascot(46,i===n-1?'cheer':i===0?'wave':'happy')}</span><div class="sg-bub" id="sgBub">${sgSparkyLine(i,n,g)}</div></div>${body}
         <button class="btn btn-sec speak" onclick="sgSay()">${ic('speaker')} Read to me</button></div>
       <div class="sg-dots">${dots}</div>
       <div class="btns sg-nav">
@@ -121,10 +121,14 @@ function sgRender(){
     </div></div>`);
   SGS.say=sgSpeech(say);
   if(last)drawExample(SGS.subj,SGS.code);
-  if(typeof narrLoad==='function'&&sgSprite(SGS.gen))narrLoad(sgSprite(SGS.gen));
+  if(typeof narrLoad==='function'&&sgSprite(SGS.gen)&&typeof AUDIO_MAP!=='undefined'&&AUDIO_MAP[sgSprite(SGS.gen)])narrLoad(sgSprite(SGS.gen));   // only guides that have a recording
   window.scrollTo(0,0);
 }
 
+function sgSparkyLine(i,n,g){if(i===0)return 'Let’s learn this together! Tap “Read to me” if you want me to read it.';
+  if(i===n-1)return 'You did it! Now let’s practice. 🚀';if(i===n-2)return 'These are traps lots of kids fall into. Now you’ll spot them!';
+  return pick(['Read the worked example one step at a time.','Try the quick check — mistakes help your brain grow!','Take your time. You’ve got this!']);}
+function sgSparky(mood,line){const m=document.getElementById('sgM'),b=document.getElementById('sgBub');if(m)m.innerHTML=mascot(46,mood);if(b)b.textContent=line;}
 function sgSay(){const key=`S:${SGS.gen}:${SGS.i}`,sp=sgSprite(SGS.gen);
   narrOrSay(sp,key,SGS.say,.92);}
 
@@ -138,8 +142,8 @@ function sgCheck(c,k){const opts=SGS.tried['o'+k]||(SGS.tried['o'+k]=shuf([c.a,.
     <div class="sg-fb" id="sgFb" aria-live="polite"></div></div>`;}
 function sgPick(k,j,b){const g=STUDY[SGS.gen],c=g.pages[k].chk,o=SGS.tried['o'+k][j],fb=document.getElementById('sgFb');
   if(String(o)===String(c.a)){b.classList.add('correct');document.querySelectorAll('#sgChk .opt').forEach(x=>x.disabled=true);
-    fb.className='sg-fb ok';fb.innerHTML=`<b>Yes!</b> ${c.why}`;FX.correct();}
-  else{b.classList.add('wrong');b.disabled=true;fb.className='sg-fb no';fb.innerHTML=`<b>Not quite — try again.</b> ${c.hint||'Read the step above once more.'}`;FX.wrong();}}
+    fb.className='sg-fb ok';fb.innerHTML=`<b>Yes!</b> ${c.why}`;FX.correct();sgSparky('cheer',pick(['Woohoo! You got it!','Yes! Great thinking!','Nailed it! 🚀']));}
+  else{b.classList.add('wrong');b.disabled=true;fb.className='sg-fb no';fb.innerHTML=`<b>Not quite — try again.</b> ${c.hint||'Read the step above once more.'}`;FX.wrong();sgSparky('think','Hmm, almost! Read the hint and try another one.');}}
 
 // One-page printable study sheet (reuses the worksheet print layout).
 function sgPrint(){const g=STUDY[SGS.gen],st=findSkill(SGS.subj,SGS.code);

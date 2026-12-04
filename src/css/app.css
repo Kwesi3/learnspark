@@ -462,3 +462,63 @@ button.cl-row.cl-link:hover b{color:var(--cblue)}
 .sg-skip{text-align:center;margin-top:6px}
 .sg-badge{display:inline-block;font-size:.72rem;font-weight:800;background:#E8F0FF;color:#2F5FB0;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
 .sg-sheet h3{margin:12px 0 4px;font-size:1.05rem}.sg-sheet ul{margin:0 0 6px;padding-left:1.2em}.sg-sheet p{margin:4px 0 8px}
+
+/* ── Thinking games ── */
+.ooo,.pp{max-width:640px;margin:0 auto;padding:6px 4px 20px;color:#fff}
+.ooo-top{display:flex;justify-content:space-between;font-weight:800;opacity:.95;margin-bottom:6px}
+.ooo-q{text-align:center;font-size:1.35rem;margin:6px 0 14px}
+.ooo-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ooo-card{background:#fff;color:#1B2A4A;border:0;border-radius:18px;padding:16px 8px;min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:1.1rem;font-weight:800;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.ooo-ic{font-size:2.6rem;line-height:1}
+.ooo-card.odd{outline:4px solid #FFD166}.ooo-card.dim{opacity:.6}
+.ooo-why{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.ooo-why .opt{background:#fff;color:#1B2A4A}
+.ooo-fb{margin-top:14px;text-align:center;font-size:1.05rem;line-height:1.5;min-height:1.5em}
+.pp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#fff;border-radius:18px;padding:10px;max-width:360px;margin:0 auto}
+.pp-cell{background:#F4F6FB;border-radius:12px;aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+.pp-miss{border:3px dashed #9FB0CC;font-size:2rem;font-weight:800;color:#5B6B88}.pp-miss.found{border-color:#1D9A5B;border-style:solid}
+.pp-svg{width:100%;height:100%}
+.pp-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px auto 0;max-width:420px}
+.pp-opt{background:#fff;border:3px solid transparent;border-radius:14px;padding:6px;aspect-ratio:1;cursor:pointer}
+.pp-opt.correct{border-color:#1D9A5B;box-shadow:0 0 0 4px rgba(29,154,91,.35)}.pp-opt.wrong{border-color:#C2410C;opacity:.7}
+.tf-opts{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.tf-opt{text-align:left;padding:12px 14px;border-radius:12px;border:2px solid #D5DCE8;background:#fff;font-weight:700;cursor:pointer;color:#1B2A4A}
+.tf-opt.on{border-color:#2F5FB0;background:#EAF1FF}
+.tf-hold{position:relative;overflow:hidden}.tf-hold.holding{background:#DCE8FF;transition:background 1.5s}
+.tg-next{background:#FFD166!important;color:#1B2A4A!important;font-weight:800}
+
+/* ── Sparky in study guides ── */
+.sg-sparky{display:flex;align-items:center;gap:10px;margin:-4px 0 10px}
+.sg-bub{background:#EEF4FF;border:2px solid #C9DAF6;border-radius:14px;padding:8px 12px;font-weight:700;color:#1B2A4A;font-size:.98rem;position:relative}
+/* ── Ask Sparky ── */
+.ask-btn{display:inline-flex;align-items:center;gap:6px;background:#FFF4D6;border:2px solid #F3D27A;color:#1B2A4A;border-radius:999px;padding:4px 14px 4px 6px;font-weight:800;cursor:pointer;margin:6px 0}
+.ask-btn .mascot{height:30px;width:auto}
+.ask-home{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;cursor:pointer}
+.ask-home b{display:block;font-size:1.1rem}.ask-home small{color:#4A5874}
+.sheet.ask{display:flex;flex-direction:column;max-height:92vh}
+.ask-h{display:inline-flex;align-items:center;gap:8px}.ask-h .mascot{height:40px;width:auto}
+.ask-ctx{background:#F6F8FC;border-radius:10px;padding:8px 10px;font-size:.92rem;color:#33415E;margin-bottom:8px}
+.ask-log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;min-height:160px;max-height:46vh;padding:4px 2px}
+.ask-msg{max-width:88%;padding:10px 12px;border-radius:14px;line-height:1.5;white-space:pre-wrap;font-size:1.02rem;position:relative}
+.ask-msg.a{background:#EEF4FF;color:#1B2A4A;align-self:flex-start;border-bottom-left-radius:4px;padding-right:34px}
+.ask-msg.u{background:#2F6FE0;color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.ask-say{position:absolute;right:4px;top:4px;border:0;background:none;cursor:pointer;font-size:1rem}
+.ask-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.ask-chip{border:2px solid #C9DAF6;background:#fff;color:#2F5FB0;border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer}
+.ask-in{display:flex;gap:6px;align-items:flex-end}
+.ask-in textarea{flex:1;resize:none;border:2px solid #C9DAF6;border-radius:12px;padding:10px;font:inherit;min-height:44px}
+.ask-photo{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:#FFF4D6;border:2px solid #F3D27A;cursor:pointer;font-size:1.3rem}
+.ask-photo input{position:absolute;opacity:0;width:1px;height:1px}.ask-photo.hide{display:none}
+.ask-mic{width:44px;height:44px;border-radius:12px;border:2px solid #C9DAF6;background:#fff;font-size:1.2rem;cursor:pointer}.ask-mic.on{background:#FDECEC;border-color:#E4573D}
+.ask-send{width:auto;padding:0 16px;height:44px}
+.ask-imgnote{font-size:.9rem;margin-top:6px;color:#33415E}
+.ask-note{font-size:.82rem;margin:8px 0 0;text-align:center}
+.ask-more{align-self:flex-start;width:auto;margin-top:4px}
+.ask-practice{border-top:2px solid #E2E8F2;margin-top:8px;padding-top:8px;max-height:40vh;overflow:auto}
+.ask-pq{margin-bottom:10px}.ask-pqq{font-weight:800;margin:4px 0}.ask-pq .opt{margin:4px 0}
+.ask-why{color:#1D6B45;margin:4px 0}.ask-score{font-weight:800;text-align:center}
+.ask-hist{padding-left:1.1em;line-height:1.6}
+.ask-send{flex:none;width:auto!important;background:#2F6FE0!important;color:#fff!important;padding:0 18px}
+.ask-send:disabled{opacity:.6}
+.ask-in textarea{min-width:0}
+.ask-pq .opt{width:100%;display:block;text-align:left}

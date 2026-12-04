@@ -53,3 +53,4 @@ for(const grade of [4,6]){
 }
 errors.length?bad('errors: '+[...new Set(errors)].slice(0,5).join(' | ')):ok('no runtime errors');
 console.log(fail.length?`\nFAILED (${fail.length})`:'\nALL PASSED');
+process.exit(fail.length?1:0);   // don't wait on open network handles from the page
