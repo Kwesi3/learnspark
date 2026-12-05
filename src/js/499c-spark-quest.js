@@ -91,7 +91,7 @@ function qbSpells(){const p=document.getElementById('qbPanel');if(!p)return;QB.b
 // pick a skill, leaning toward the ones the child finds harder
 function qbPickSkill(subj){const sk=skillsFor(subj).slice();if(!sk.length)return null;sk.sort((a,b)=>scoreOf(subj,a.code)-scoreOf(subj,b.code));
   return Math.random()<0.65?pick(sk.slice(0,Math.max(1,Math.ceil(sk.length/2)))):pick(sk);}
-function qbQuestion(subj){for(let i=0;i<12;i++){const s=qbPickSkill(subj);if(!s)break;let q=null;try{q=makeQ(s.gen);}catch(e){}if(q&&q.type==='mc'&&q.opts&&q.opts.length)return q;}
+function qbQuestion(subj){for(let i=0;i<12;i++){const s=qbPickSkill(subj);if(!s)break;let q=null;try{q=makeQ(s.gen);}catch(e){}if(q&&q.type==='mc'&&q.opts&&q.opts.length){q._subj=subj;q._code=s.code;q._t=Date.now();return q;}}
   const f=arcadeFact(),o=shuf([...new Set([f.ans,f.ans+1,f.ans+2,f.ans-1,f.ans+10])].slice(0,4));return {type:'mc',badge:'Math',question:`${f.text} = ?`,opts:o,answer:f.ans,explanation:''};}
 function qbCast(subj){if(QB.busy)return;QB.busy=true;FX.click();const q=QB.q=qbQuestion(subj);QB.subj=subj;const sp=QSPELLS.find(s=>s.s===subj);
   const p=document.getElementById('qbPanel');
@@ -102,7 +102,7 @@ function qbCast(subj){if(QB.busy)return;QB.busy=true;FX.click();const q=QB.q=qbQ
 function qbSpeak(){const q=QB.q;if(!q)return;let t=plain(q.question);if(q.opts)t+='. '+q.opts.map((o,i)=>'ABCDEF'[i]+': '+plain(o)).join('. ');speak(t);}
 function qbAnswer(i){const q=QB.q;if(!q||QB.answered)return;QB.answered=true;const ok=String(q.opts[i])===String(q.answer),st=questStore();
   document.querySelectorAll('#qbPanel .opt').forEach(b=>{b.disabled=true;const bi=+b.dataset.i;if(String(q.opts[bi])===String(q.answer))b.classList.add('correct');else if(bi===i&&!ok)b.classList.add('wrong');});
-  st.answered++;const s=st.stats[QB.subj]||(st.stats[QB.subj]=[0,0]);s[1]++;
+  st.answered++;const s=st.stats[QB.subj]||(st.stats[QB.subj]=[0,0]);s[1]++;questCredit(q,ok);
   if(ok){st.right++;s[0]++;QB.streak++;QB.rights++;coinStore().bal++;save();const el=document.getElementById('agCoins');if(el)el.textContent=coinStore().bal;
     AGS.play('star',0.5);const weak=QB.subj===QB.weak,base=10+st.lvl*2+(QB.streak>=3?4:0),dmg=Math.round(base*(weak?2:1)*(QB.boss?0.9:1));qbGainXP(5);
     setTimeout(()=>{QB.answered=false;qbShoot(QB.subj,dmg,weak);},450);}
@@ -184,6 +184,15 @@ AG_SONGS.quest={bpm:112,key:50,lead:'square',pad:true,prog:[[0,'M'],[9,'m'],[5,'
   A:'0 . 2 . 3 - 2 . 4 . 3 . 2 - - .',B:'3 . 4 . 5 - 4 3 2 . 3 . 1 - - .',drums:{k:'x.......x.......',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.'}};
 AG_SONGS.boss={bpm:148,key:45,lead:'square',prog:[[0,'m'],[8,'M'],[3,'M'],[10,'M']],form:['A','B'],bass:['r','r','o','r','r','r','o','r'],
   A:'3 . 3 2 3 . 5 . 4 . 3 . 2 . 3 .',B:'5 - 4 - 3 - 2 - 3 . 4 . 5 - - .',drums:{k:'x..x..x.x..x..x.',s:'....x.......x...',h:'xxxxxxxxxxxxxxxx'}};
+
+// Battle answers count like practice: the skill's progress bar, the daily goal, and the review list for misses.
+function questCredit(q,ok){if(!q||!q._code)return;try{const sec=Math.min(120,(Date.now()-(q._t||Date.now()))/1000),subj=q._subj,code=q._code;
+  ST.totalQ++;if(ok)ST.totalC++;const d=dayRec(),before=d.q;d.q++;if(ok)d.c++;d.sec+=sec;ST.subjectN[subj]=(ST.subjectN[subj]||0)+1;
+  const r=ensureSkill(subj,code),was=r.score;r.n++;if(ok)r.c++;r.sec+=sec;r.last=Date.now();
+  r.score=ok?Math.min(100,r.score+smartGain(r.score)):Math.max(0,r.score-smartLoss(r.score));r.best=Math.max(r.best,r.score);
+  if(r.score>=100&&was<100){r.mastered=Date.now();const sk=skillsFor(subj).find(x=>x.code===code);toast('🏅','Skill mastered!',sk?sk.title||sk.name||code:code);}
+  ST.strandN[subj+'_'+code]=(ST.strandN[subj+'_'+code]||0)+1;if(!ok)rememberMiss(q,subj,code);if(ok)ST.xp+=5;
+  if(before<ST.dailyGoal&&d.q>=ST.dailyGoal)toast('🎯','Daily goal reached!',`${ST.dailyGoal} questions today`);checkAch();save();}catch(e){}}
 
 // ---- Arcade banner + parent report ----
 const _rtQS=renderTab;

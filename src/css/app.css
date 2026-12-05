@@ -599,3 +599,28 @@ button.cl-row.cl-link:hover b{color:var(--cblue)}
 .qb-pop{animation:qbPop .6s cubic-bezier(.3,1.6,.5,1)}@keyframes qbPop{from{transform:scale(0) rotate(-20deg)}}
 .qb-unlock{font-weight:800;color:#5B21B6;margin-bottom:12px}
 .qs-rep ul{margin:6px 0 0 18px}
+/* ── Daily quests ── */
+.dq-panel{margin-bottom:14px}.dq-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.dq-head h2{margin:0;font-size:1.15rem}
+.dq-streak{background:#FFF1E6;color:#9A3412;border:2px solid #FDBA74;border-radius:999px;padding:3px 10px;font-weight:800;font-size:.85rem}
+.dq-list{list-style:none;margin:10px 0 6px;padding:0;display:flex;flex-direction:column;gap:8px}
+.dq-it{display:flex;align-items:center;gap:10px;background:#F6F8FC;border:2px solid #E2E8F2;border-radius:14px;padding:8px 10px}
+.dq-it.done{border-color:#F3D27A;background:#FFF9E8}.dq-it.claimed{opacity:.7}
+.dq-ic{font-size:1.5rem;flex:none}.dq-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.dq-t b{font-size:.92rem;line-height:1.25}.dq-t small{color:#4A5874;font-weight:700}
+.dq-bar{height:7px;border-radius:4px;background:#E2E8F2;overflow:hidden;display:block}.dq-bar i{display:block;height:100%;background:linear-gradient(90deg,#34D399,#10B981)}
+.dq-claim{flex:none;border:0;border-radius:999px;background:#FFD166;color:#3B2A00;font-weight:900;padding:8px 14px;cursor:pointer;box-shadow:0 3px 0 #D4A017;animation:qsPulse 1.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.dq-claim{animation:none}}
+.dq-ok{flex:none;color:#10B981;font-weight:900;font-size:1.3rem}.dq-foot{margin:4px 2px 0;color:#4A5874;font-size:.85rem;font-weight:700}
+.dq-panel.dark{background:rgba(255,255,255,.96);color:#1B2A4A;border-radius:18px;padding:12px 14px}
+.dq-egg-ov{position:fixed;inset:0;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px}
+.dq-egg-card{background:#fff;border-radius:22px;padding:22px;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:#1B2A4A}
+.dq-egg-card b{font-family:'Fredoka',cursive;font-size:1.3rem}
+/* ── Sibling battle ── */
+.du-btn{margin-left:6px}
+.du-setup{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin:10px 0 16px}
+.du-pl{flex:1;min-width:220px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.du-pl select{padding:8px;border-radius:10px;border:0;font-weight:700;font-size:.95rem}
+.du-gg{display:flex;gap:8px;align-items:center;font-size:.85rem;color:#CBD5E1}.du-gg select{padding:4px 8px}
+.du-chs{display:flex;gap:6px}.du-ch{background:rgba(255,255,255,.9);border:3px solid transparent;border-radius:12px;padding:4px 6px;cursor:pointer}.du-ch.on{border-color:#FFD166;background:#FFF9E8}
+.du-vs{align-self:center;font-family:'Fredoka',cursive;font-size:1.6rem;color:#FFD166}
+.du-warn{color:#FCA5A5;font-weight:800}
+.du-pass{font-size:1.2rem}.du-pass small{display:block;color:#4A5874;font-weight:700;font-size:.85rem;margin-top:2px}
