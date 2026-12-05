@@ -61,3 +61,39 @@ with open(os.path.join(ROOT, 'src/js/499a-ag-assets.js'), 'w') as f:
     f.write('const AG_FRAMES=' + json.dumps(pos, separators=(',', ':')) + ';\n')
     f.write('const AG_SFX=' + json.dumps(offs, separators=(',', ':')) + ';\n')
 print('atlas', W, 'x', H, os.path.getsize(out + '/atlas.webp') // 1024, 'KB; sfx', os.path.getsize(os.path.join(ROOT, 'audio/ag_sfx.mp3')) // 1024, 'KB')
+
+# ── Spark Quest (Prodigy-style adventure) atlas ──
+A = K + '/kenney_animalpackredux/PNG/Round (outline)/'; PT = K + '/particlePack_1.1/PNG (Transparent)/'
+q = {}
+for k, f in {'meadow': 'colored_grass', 'woods': 'colored_shroom', 'desert': 'colored_desert', 'coast': 'blue_land', 'castle': 'blue_shroom'}.items():
+    q['bg_' + k] = (P + 'Backgrounds/' + f + '.png', 0.5, False)
+for e in ['slimeGreen', 'slimeBlue', 'slimePurple', 'slimeBlock', 'snail', 'ladybug', 'wormGreen', 'wormPink', 'frog', 'mouse', 'bee', 'fly',
+          'barnacle', 'saw', 'fishBlue', 'fishGreen', 'fishPink']:
+    for v in ['', '_move', '_hit', '_dead', '_attack']:
+        f = P + 'Enemies/' + e + v + '.png'
+        if os.path.exists(f): q['m_' + e + v] = (f, 0.85, True)
+for a in ['panda', 'rabbit', 'penguin', 'owl', 'monkey', 'chick', 'frog', 'duck', 'pig', 'elephant', 'giraffe', 'bear', 'parrot', 'hippo', 'dog', 'narwhal']:
+    q['p_' + a] = (A + a + '.png', 0.55, True)
+for ch in ['Player', 'Female', 'Adventurer', 'Soldier']:
+    for pose in ['stand', 'idle', 'action1', 'action2', 'cheer1', 'cheer2', 'hurt', 'walk1', 'walk2']:
+        q[f'h_{ch.lower()}_{pose}'] = (C + f'{ch}/Poses/{ch.lower()}_{pose}.png', 1, False)
+for fx in ['magic_02', 'magic_04', 'star_06', 'flame_02', 'flame_05', 'spark_04', 'twirl_02', 'circle_05', 'light_02', 'smoke_04', 'symbol_01']:
+    q['fx_' + fx] = (PT + fx + '.png', 0.25, False)
+ims = {}
+for k, (f, s, trim) in q.items():
+    im = Image.open(f).convert('RGBA')
+    if trim: im = im.crop(im.getbbox())
+    if s != 1: im = im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.LANCZOS)
+    ims[k] = im
+x = y = sh = 0; pos = {}
+for k in sorted(ims, key=lambda k: -ims[k].height):
+    im = ims[k]
+    if x + im.width + 2 > W: x = 0; y += sh + 2; sh = 0
+    pos[k] = [x, y, im.width, im.height]; x += im.width + 2; sh = max(sh, im.height)
+atlas = Image.new('RGBA', (W, y + sh))
+for k, (x, y, w, h) in pos.items(): atlas.paste(ims[k], (x, y))
+qo = os.path.join(ROOT, 'assets/games/quest'); os.makedirs(qo, exist_ok=True)
+atlas.save(qo + '/atlas.webp', 'WEBP', quality=86, method=6)
+with open(os.path.join(ROOT, 'src/js/499a-ag-assets.js'), 'a') as f:
+    f.write('const QUEST_FRAMES=' + json.dumps(pos, separators=(',', ':')) + ';\nconst QUEST_ATLAS_W=' + str(W) + ';\n')
+print('quest atlas', W, 'x', atlas.height, os.path.getsize(qo + '/atlas.webp') // 1024, 'KB')

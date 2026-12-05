@@ -259,7 +259,7 @@ function renderTab(){
   } else if(ST.tab==='arcade'){
     c.innerHTML=`<div class="sec-title">Pick a game</div>
       <p class="muted" style="margin:-6px 0 12px">Games are a fun break. Real progress comes from practicing skills in Learn.</p>
-      <div class="game-grid">${Object.entries(GAMES).map(([k,g])=>{const hi=ST.gameHi[k]||0;
+      <div class="game-grid">${Object.entries(GAMES).filter(([k])=>gameForGrade(k)).map(([k,g])=>{const hi=ST.gameHi[k]||0;
         return `<button class="gcard" style="background:${g.grad}" onclick="launchGame('${k}')">
           ${hi>0?`<span class="gcard-hi">${ic('trophy')} ${hi}</span>`:''}<span class="gcard-ic">${gameImg(k)}</span>
           <span class="gcard-t">${g.title}</span><span class="gcard-d">${g.desc}</span></button>`;}).join('')}</div>`;

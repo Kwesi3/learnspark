@@ -40,6 +40,7 @@ for(const grade of [4,6]){
   pizza:()=>{const PZ=w.__PZ;for(let k=0;k<PZ.total;k++){const o=PZ.o;const need=o.num*o.cut/o.den;for(let i=0;i<need;i++)w.pzTap(i);w.pzServe();w.pzNext();}return w.__PZ.served===8;},
   elevator:()=>{const EL=w.__EL;for(let k=0;k<EL.total;k++){w.elPick(EL.t.ans);w.elNext();}return w.__EL.right===10;}};
  for(const [k,f] of Object.entries(games)){try{w.renderDash();w.switchTab('arcade');const card=[...d.querySelectorAll('.gcard')].find(c=>c.getAttribute('onclick').includes(`'${k}'`));
+   if(!w.gameForGrade(k)){card?bad(k+' shown to grade '+grade):ok(`grade ${grade}: ${w.GAMES[k].title} is hidden (meant for other grades)`);continue;}
    if(!card){bad(k+' card missing');continue;}card.click();$('#playBtn').click();f()&&$('.game-over')?ok(`grade ${grade}: ${w.GAMES[k].title} plays through to the end`):bad(k+' result');}catch(e){bad(k+': '+e.message);}}
  // pizza wrong answer + elevator wrong
  w.startPizza();w.pzServe();d.body.textContent.includes('The order needed')?ok(`grade ${grade}: Pizza Shop explains a wrong order`):bad('pizza wrong');

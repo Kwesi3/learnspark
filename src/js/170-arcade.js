@@ -61,23 +61,9 @@ function gameOverCard(icon,title,score,sub,onReplay,replayLabel){
 // ═══════════════════════════════════════════════════════════════
 function startSpeedMathIntro(){intro('⚡','Speed Math','Solve as fast as you can! 3 lives, combo bonuses for streaks. One wrong answer or running out of time costs a life. How high can you score?',speedMathBegin);}
 function speedMathBegin(){_g={score:0,lives:3,combo:0,timeLeft:6};renderSpeedMath();}
-function makeSpeedQ(){
-  const gc=gcNum();const t=rng(0,gc>=6?4:2);let a,b,ans,op;
-  if(gc>=6){
-    if(t===0){a=rng(2,12);b=rng(2,12);ans=a*b;op='×';}
-    else if(t===1){a=rng(20,99);b=rng(10,50);ans=a+b;op='+';}
-    else if(t===2){b=rng(2,12);ans=rng(2,12);a=b*ans;return{text:`${a} ÷ ${b}`,ans};}
-    else if(t===3){a=rng(-9,9);b=rng(-9,9);ans=a+b;return{text:`(${a}) + (${b})`,ans};}
-    else{a=rng(30,120);b=rng(10,a);ans=a-b;op='−';}
-  }else{
-    if(t===0){a=rng(2,25);b=rng(2,25);ans=a+b;op='+';}
-    else if(t===1){a=rng(10,40);b=rng(1,a);ans=a-b;op='−';}
-    else{a=rng(2,9);b=rng(2,9);ans=a*b;op='×';}
-  }
-  return{text:`${a} ${op} ${b}`,ans};
-}
+function makeSpeedQ(){return arcadeFact();}
 function renderSpeedMath(){
-  _g.q=makeSpeedQ();_g.timeLeft=Math.max(3,6-Math.floor(_g.score/60));
+  _g.q=makeSpeedQ();_g.timeLeft=Math.max(3,(gradeContent()<=2?10:gradeContent()<=3?8:6)-Math.floor(_g.score/60));
   let opts=[...new Set([_g.q.ans,_g.q.ans+rng(1,5),_g.q.ans-rng(1,4),_g.q.ans+rng(6,12)])].slice(0,4);
   while(opts.length<4)opts.push(_g.q.ans+rng(13,25));
   opts=shuf(opts);
@@ -147,19 +133,12 @@ function asteroidsBegin(){
   asLoop();
 }
 function asNewProblem(){
-  const gc=gcNum();let a,b,ans,op;const t=rng(0,gc>=6?3:2);
-  if(gc>=6){if(t===0){a=rng(3,12);b=rng(3,12);ans=a*b;op='×';}
-    else if(t===1){b=rng(2,9);ans=rng(3,12);a=b*ans;op='÷';}
-    else if(t===2){a=rng(-9,9);b=rng(-9,9);ans=a+b;op='+';a=`(${a})`;b=`(${b})`;}
-    else{a=rng(40,99);b=rng(10,39);ans=a-b;op='−';}}
-  else{if(t===0){a=rng(5,30);b=rng(5,30);ans=a+b;op='+';}
-    else if(t===1){a=rng(10,40);b=rng(1,a);ans=a-b;op='−';}
-    else{a=rng(2,9);b=rng(2,9);ans=a*b;op='×';}}
-  _g.q={text:`${a} ${op} ${b}`,ans};
+  const q=arcadeFact(),ans=q.ans;
+  _g.q=q;
   document.getElementById('asPrompt').textContent=`Solve:  ${_g.q.text}`;
   // spawn 4 asteroids, one correct
   _g.asteroids=[];
-  const vals=[...new Set([ans,ans+rng(1,6),ans-rng(1,5),ans+rng(7,14)])].slice(0,4);
+  const vals=[...new Set([ans,ans+rng(1,6),ans-rng(1,5),ans+rng(7,14)].filter(v=>ans<0||v>=0))].slice(0,4);
   while(vals.length<4)vals.push(ans+rng(15,25));
   const cvw=_g.cv.width, slots=shuf([0,1,2,3]);
   shuf(vals).forEach((v,i)=>{
@@ -264,14 +243,7 @@ function ninjaBegin(){
   njNewProblem();_g.last=performance.now();njLoop();
 }
 function njNewProblem(){
-  const gc=gcNum();let a,b,ans,op;const t=rng(0,2);
-  if(gc>=6){if(t===0){a=rng(3,12);b=rng(3,12);ans=a*b;op='×';}
-    else if(t===1){b=rng(2,9);ans=rng(3,12);a=b*ans;op='÷';}
-    else{a=rng(40,99);b=rng(10,39);ans=a-b;op='−';}}
-  else{if(t===0){a=rng(5,30);b=rng(5,30);ans=a+b;op='+';}
-    else if(t===1){a=rng(10,40);b=rng(1,a);ans=a-b;op='−';}
-    else{a=rng(2,9);b=rng(2,9);ans=a*b;op='×';}}
-  _g.q={text:`${a} ${op} ${b}`,ans};
+  _g.q=arcadeFact();
   const pr=document.getElementById('njPrompt');if(pr)pr.textContent=`${_g.q.text} = ?`;
 }
 function njSpawn(){
@@ -280,7 +252,7 @@ function njSpawn(){
   let val;
   if(isBomb)val='💣';
   else if(correct)val=_g.q.ans;
-  else{do{val=_g.q.ans+rng(-8,8);}while(val===_g.q.ans);}
+  else{do{val=_g.q.ans+rng(-8,8);}while(val===_g.q.ans||(_g.q.ans>=0&&val<0));}
   const x=rng(50,cv.width-50);
   _g.objects.push({val,bomb:isBomb,correct,ci:Math.floor(Math.random()*4),x,y:cv.height+30,
     vx:(cv.width/2-x)/90+(Math.random()-0.5)*1.5,vy:-(rng(80,105)/10),r:26,sliced:false,rot:0,vr:(Math.random()-0.5)*0.1});
@@ -590,9 +562,9 @@ const WORD_BANK={
     {w:'resilient',syn:'able to recover',opts:['able to recover','fragile','weak']},{w:'candid',syn:'honest',opts:['honest','secretive','shy']}]
 };
 function startWordWizIntro(){intro('🔤','Word Wizard','Pick the correct synonym before the timer runs out! Correct answers add points and speed. Three misses ends the game. Grow your vocabulary!',wordWizBegin);}
-function wordWizBegin(){_g={score:0,wrong:0,bank:shuf(WORD_BANK[gcNum()]),idx:0};renderWordWiz();}
+function wordWizBegin(){_g={score:0,wrong:0,bank:shuf(WORD_BANK[gradeContent()]||WORD_BANK[gcNum()]),idx:0};renderWordWiz();}
 function renderWordWiz(){
-  if(_g.idx>=_g.bank.length){_g.bank=shuf(WORD_BANK[gcNum()]);_g.idx=0;}
+  if(_g.idx>=_g.bank.length){_g.bank=shuf(WORD_BANK[gradeContent()]||WORD_BANK[gcNum()]);_g.idx=0;}
   const q=_g.bank[_g.idx];_g.q=q;
   gameShell(`
     <div class="game-stat-row">
@@ -631,8 +603,8 @@ function wwOver(){const prevHi=ST.gameHi.wordwiz||0;saveHi('wordwiz',_g.score);
 // ═══════════════════════════════════════════════════════════════
 function startSolQuizIntro(){intro('⚔️','SOL Quiz Battle','Battle the boss with your brain! Answer questions from EVERY subject. Each correct answer damages the boss; wrong answers let it strike back. Chain correct answers for extra-damage combos. Defeat the boss!',solQuizBegin);}
 function solQuizBegin(){
-  const gc=gcNum();const allGens=[];
-  ['math','read','sci','write'].forEach(s=>(STRANDS[gc][s]||[]).forEach(st=>allGens.push(st.gen)));
+  const gc=gradeContent();const allGens=[];
+  ['math','read','sci','write','hist'].forEach(s=>((STRANDS[gc]||STRANDS[gcNum()])[s]||[]).forEach(st=>allGens.push(st.gen)));
   _g={playerHP:100,bossHP:100,gens:shuf(allGens),idx:0,score:0,streak:0};renderSolQuiz();
 }
 function renderSolQuiz(){

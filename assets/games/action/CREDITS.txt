@@ -4,3 +4,6 @@ Packs: Racing Pack, Tappy Plane, Platformer Pack Redux, Platformer Characters,
 Digital Audio, Impact Sounds, Interface Sounds.
 Rebuild with: python3 tools/games/build_action_assets.py <path to a checkout of github.com/ETdoFresh/kenney.nl>
 Music is original, generated live in the browser (src/js/499b-action-games.js).
+
+Spark Quest (assets/games/quest/atlas.webp): Kenney — Platformer Pack Redux (backgrounds, monsters),
+Platformer Characters, Animal Pack Redux (pets), Particle Pack (spell effects). CC0 1.0.
