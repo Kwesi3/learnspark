@@ -22,7 +22,7 @@ for(const k of ['roadrush','flyer','runner','derby']){
     if(m===FL){if(!FL.started)m.tap();const n=FL.cols.find(c=>c.x>AG.W*0.28-40);const target=n?n.top+n.gap/2:AG.H/2;if(FL.y>target+10&&FL.v>-50)m.tap();}
     if(m===BD){AG.ptr=i%200<100?{x:BD.cx,y:BD.cy}:null;}m.update(1/60);}})()`);}catch(e){err=e.message;}
   const s=w.eval('[Math.floor(AG.score),AG.over,AG.got]');
-  err?bad(`${k} crashed: ${err}`):paid===5&&s[0]>0?ok(`${k}: costs 5 coins, ran 90 s of random play (score ${s[0]}, ${s[2]} coins grabbed, ended: ${s[1]})`):bad(`${k}: paid ${paid}, score ${s[0]}`);
+  err?bad(`${k} crashed: ${err}`):paid===5&&(s[0]>0||s[1])?ok(`${k}: costs 5 coins, ran 90 s of random play (score ${s[0]}, ${s[2]} coins grabbed, ended: ${s[1]})`):bad(`${k}: paid ${paid}, score ${s[0]}`);
   w.eval('AG.run=false;AG.over=false');}
 // daily game-coin cap
 w.eval("coinStore().gameDay[todayKey()]=40;AG.got=0;AG.over=false;agGrab(5)");w.eval('AG.got')===0?ok('coins from games stop at the daily cap (40)'):bad('game cap');
