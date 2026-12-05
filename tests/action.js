@@ -35,4 +35,14 @@ g[0]===5&&g[1]==='blue'&&g[2]?ok('garage: buying the blue car costs 30 coins and
 // arcade shows the section; report shows the time card
 w.eval("renderDash();switchTab('arcade')");const nc=w.document.querySelectorAll('.ag-card').length;nc===4?ok('arcade lists the 4 action games'):bad('arcade cards: '+nc+' '+w.document.body.textContent.slice(0,200));
 w.eval('renderReport()');w.document.querySelector('.ag-limit')?ok('parent report shows the game-time card'):bad('no game-time card');
+// back button returns to the Arcade and stops the game and music
+w.eval("coinStore().bal=20;coinStore().limit=0;agStart('roadrush');agQuit()");
+w.document.querySelector('.ag-sec')&&!w.eval('AG.run')?ok('the back button returns to the Arcade and stops the game'):bad('back button');
+// children who bought emoji runners in the first version keep a runner
+w.eval("ST.extras.coin.v=1;ST.extras.coin.owned=['car_red','run_fox','run_panda'];ST.extras.coin.runner='panda'");
+const mg=w.eval("[coinStore().runner,coinStore().owned.includes('run_female'),coinStore().owned.includes('plane_red')]");
+mg[0]==='female'&&mg[1]&&mg[2]?ok('earlier runner purchases carry over to the new characters'):bad('migration '+mg);
+// every sprite the games use is in the sheet
+const miss=w.eval("['car_red_1','car_blue_3','plane_red_1','ch_player_walk1','ch_soldier_slide','e_bee_move','i_coinGold','sky_bg','run_bg','t_grass','f_rockDown'].filter(k=>!AG_FRAMES[k])");
+miss.length?bad('missing sprites '+miss):ok('all game sprites are in the sprite sheet');
 process.exit(fail?1:0);

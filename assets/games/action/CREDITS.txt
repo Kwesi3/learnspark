@@ -1,0 +1,6 @@
+Action-game sprites (atlas.webp) and sound effects (audio/ag_sfx.mp3):
+Kenney — https://kenney.nl — Creative Commons CC0 1.0 (public domain).
+Packs: Racing Pack, Tappy Plane, Platformer Pack Redux, Platformer Characters,
+Digital Audio, Impact Sounds, Interface Sounds.
+Rebuild with: python3 tools/games/build_action_assets.py <path to a checkout of github.com/ETdoFresh/kenney.nl>
+Music is original, generated live in the browser (src/js/499b-action-games.js).
