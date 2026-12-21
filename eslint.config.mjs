@@ -13,6 +13,7 @@ export default [{
       ERRLOG: 'readonly', APP_VERSION: 'readonly',
       // optional, always guarded with typeof
       stopAll: 'readonly',
+      Blockly: 'readonly', javascript: 'readonly', python: 'readonly',
     },
   },
   rules: {
