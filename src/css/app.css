@@ -716,3 +716,24 @@ button.cl-row.cl-link:hover b{color:var(--cblue)}
 .code-rep ul{margin:6px 0 6px 18px;line-height:1.6}
 .code-screen .btn-pri{background:#2563EB;color:#fff}
 .tm-custom[hidden]{display:none}
+/* ── Phone bottom bar: floating pill that shrinks on scroll ── */
+@media (max-width:700px){
+  .cl-content{padding-bottom:120px}
+  .cl-bot{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));border:0;border-radius:30px;padding:6px;gap:2px;
+    background:rgba(255,255,255,.93);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+    box-shadow:0 16px 38px rgba(16,36,54,.22),0 2px 8px rgba(16,36,54,.10);
+    transition:left .4s cubic-bezier(.3,.8,.3,1),right .4s cubic-bezier(.3,.8,.3,1),bottom .4s,padding .3s,border-radius .3s}
+  .cl-bot button{flex-direction:row;justify-content:center;gap:6px;min-height:50px;padding:0 4px;border-radius:24px;min-width:0;
+    transition:flex .35s cubic-bezier(.3,.8,.3,1),background .25s,color .2s,min-height .3s}
+  .cl-bot button span{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;font-size:.82rem;transition:max-width .35s,opacity .25s}
+  .cl-bot button.active{flex:2.3;background:#E3EDFF;color:var(--cblue)}
+  .cl-bot button.active span{max-width:84px;opacity:1}
+  .cl-bot button:active{transform:scale(.94)}
+  .cl-bot.shrunk{left:17%;right:17%;bottom:calc(10px + env(safe-area-inset-bottom));padding:4px;border-radius:999px}
+  .cl-bot.shrunk button{min-height:40px}.cl-bot.shrunk button .ic{width:20px;height:20px}
+  .cl-bot.shrunk button.active{flex:1.4}.cl-bot.shrunk button.active span{max-width:0;opacity:0}
+  .nav-in-r{animation:navInR .36s cubic-bezier(.3,.8,.3,1)}.nav-in-l{animation:navInL .36s cubic-bezier(.3,.8,.3,1)}
+}
+@keyframes navInR{from{transform:translateX(48px);opacity:.3}to{transform:none;opacity:1}}
+@keyframes navInL{from{transform:translateX(-48px);opacity:.3}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.cl-bot,.cl-bot button,.cl-bot button span{transition:none}.nav-in-r,.nav-in-l{animation:none}}
