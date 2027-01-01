@@ -25,8 +25,14 @@ E(`(()=>{const c=ST.extras.coin;if(c)delete c.log;})()`);const first=E(`JSON.str
 E(`coinAdd(3,'Test reward');ST.tab='arcade';renderDash()`);/Starting coins|already had/.test($('.coin-hist').textContent)?ok('the Arcade coin history shows the opening balance line'):bad('history no opening');
 // 4 feedback
 E(`GATE_OK_UNTIL=0;openSettings();openFeedback()`);$('#gateBtn')?ok('Send feedback (in Settings) asks for the grown-up check first'):bad('feedback not gated');
-E(`GATE_OK_UNTIL=Date.now()+60000;closeSheet();beginPractice('math',STRANDS[4].math[0].code);openFeedback()`);const pre=$('.fb-pre').textContent,mail=$('.fb-go[href^="mailto:"]').getAttribute('href'),wa=$('.fb-go[href*="wa.me"]').getAttribute('href');
-/Grade: 4/.test(pre)&&/Screen: Practice · SOL 4\.NS\.1/.test(pre)&&/Version:/.test(pre)&&!/Kid/.test(pre+decodeURIComponent(mail)+decodeURIComponent(wa))?ok('the email and WhatsApp drafts include grade, screen, version and device — and never the child’s name'):bad('draft '+pre);
-const scoreLeak=/SmartScore|score|correct|answer:/i.test(pre.replace('What happened, or your idea:',''));!scoreLeak?ok('no scores or answers in the draft'):bad('score in draft');
+E(`GATE_OK_UNTIL=Date.now()+60000;closeSheet();beginPractice('math',STRANDS[4].math[0].code);openFeedback()`);const pre=$('#fbTa').value,hrefs=[...D.querySelectorAll('a.fb-go')].map(a=>decodeURIComponent(a.getAttribute('href')));
+/Grade: 4/.test(pre)&&/Screen: Practice · SOL 4\.NS\.1/.test(pre)&&/Version:/.test(pre)&&/Device:/.test(pre)&&!/Kid/.test(pre+hrefs.join(''))?ok('the draft has grade, screen, version and device — and never the child’s name'):bad('draft '+pre);
+!/SmartScore|score|correct|answer:/i.test(pre.replace('What happened, or your idea:',''))?ok('no scores or answers in the draft'):bad('score in draft');
+hrefs[0].startsWith('https://github.com/Kwesi3/learnspark/issues/new?')?ok('the main route is a pre-filled GitHub issue'):bad('gh '+hrefs[0]);
+/^mailto:\?/.test(hrefs[1])&&/^https:\/\/wa\.me\/\?text=/.test(hrefs[2])?ok('email and WhatsApp drafts have no recipient in the code'):bad('recipients '+hrefs[1]+' '+hrefs[2]);
+!/@[a-z]|wa\.me\/\d/i.test(E('fbOpen.toString()+FEEDBACK_EMAIL'))?ok('no personal email or phone number in the code'):bad('personal contact in code');
+E(`(()=>{const t=document.getElementById('fbTa');t.value+='My son Kid got stuck here';fbSync();})()`);const gh=decodeURIComponent($('a.fb-go').getAttribute('href'));
+/Kid/.test(gh)&&$('a.fb-go').classList.contains('is-off')&&!$('#fbPii').hidden&&/child’s name/.test($('#fbPii').textContent)?ok('the parent can edit the draft; typing the child’s name shows a warning and turns the send buttons off'):bad('edit/pii '+$('#fbPii').textContent);
+E(`(()=>{const t=document.getElementById('fbTa');t.value='Grade: 4 - The clock question was confusing';fbSync();})()`);/clock question/.test(decodeURIComponent($('a.fb-go').getAttribute('href')))&&!$('a.fb-go').classList.contains('is-off')?ok('the edited text goes into the links'):bad('edited text not in links');
 E(`renderAbout()`);$('.fb-about')?ok('About has a Send feedback button'):bad('about feedback');
 console.log(fail?`\n${fail} FAILED`:'\nall next-step checks passed');process.exit(fail?1:0);

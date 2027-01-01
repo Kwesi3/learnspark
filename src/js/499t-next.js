@@ -66,23 +66,37 @@ coinHistHTML=function(){const L=coinStore().log||[];const h=_chNx.apply(this,arg
   const o=L[0];return h.replace('</ul>',`<li class="coin-open"><b>${o.n}</b> Opening balance — ${esc(o.why)}</li></ul>`);};
 
 // 4 ── send feedback (grown-ups)
-const FEEDBACK={email:'',whatsapp:''};   // optional: set an address / number (digits only, with country code) to pre-fill the recipient
+// No personal address or phone number in public code. Feedback goes to GitHub issues; the email/WhatsApp drafts
+// have no recipient, so the parent chooses who to send them to. Set FEEDBACK_EMAIL only to a project-only address.
+const FEEDBACK_ISSUES='https://github.com/Kwesi3/learnspark/issues/new';
+const FEEDBACK_EMAIL='';
 function fbScreenName(){const r=String(RT.cur||ST.tab||'learn');const m=r.split(/[\/~]/);
   const names={learn:'Home (Learn)',stories:'Stories',arcade:'Arcade',code:'Code',awards:'Awards',tests:'Practice tests',report:'Parent report',about:'About',coverage:'What’s covered',accessibility:'Accessibility',checks:'How LearnSpark is checked',pack:'Practice pack'};
   if(m[0]==='subject')return `${SUBJ[m[1]]?SUBJ[m[1]].label:'Subject'} skills`;if(m[0]==='skill')return `Practice · SOL ${m[2]}`;if(m[0]==='learn'&&m[1])return `Lesson · SOL ${m[2]}`;return names[m[0]]||m[0];}
 function fbDraft(){const coarse=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
   return `LearnSpark feedback\n\nGrade: ${ST.id?ST.grade:'—'}\nScreen: ${ST.id?fbScreenName():'Start screen'}\nVersion: ${window.APP_VERSION||'—'}\nDevice: ${coarse?'phone or tablet':'computer'}\n\nWhat happened, or your idea:\n\n`;}
 function openFeedback(){const back=document.getElementById('sheet')&&document.querySelector('#sheet .set-row')?()=>openSettings():null;grownUpGate('Sending feedback is for grown-ups.',fbOpen,back);}
-function fbOpen(){closeSheet();const d=fbDraft();const subj='LearnSpark feedback';
-  const mail=`mailto:${encodeURIComponent(FEEDBACK.email)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(d)}`;
-  const wa=`https://wa.me/${FEEDBACK.whatsapp}?text=${encodeURIComponent(d)}`;
+function fbLinks(body){const subj='LearnSpark feedback';
+  return {gh:`${FEEDBACK_ISSUES}?title=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`,
+    mail:`mailto:${encodeURIComponent(FEEDBACK_EMAIL)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`,
+    wa:`https://wa.me/?text=${encodeURIComponent(body)}`};}
+function fbPii(v){const k=piiKinds(v);const nm=(ST&&ST.name||'').trim();
+  if(nm.length>=2&&new RegExp('\\b'+nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(v))k.unshift('your child’s name');return k;}
+function fbSync(){const ta=document.getElementById('fbTa');if(!ta)return;const k=fbPii(ta.value);const L=fbLinks(ta.value.trim()+'\n');
+  const msg=document.getElementById('fbPii');msg.textContent=k.length?`Please remove ${k.join(' and ')} before sending.`:'';msg.hidden=!k.length;
+  document.querySelectorAll('#sheet a.fb-go').forEach(a=>{a.href=L[a.dataset.k];a.classList.toggle('is-off',!!k.length);a.setAttribute('aria-disabled',k.length?'true':'false');a.tabIndex=k.length?-1:0;});}
+function fbOpen(){closeSheet();const d=fbDraft();const L=fbLinks(d);
   const el=document.createElement('div');el.className='sheet-wrap';el.id='sheet';el.onclick=e=>{if(e.target===el)closeSheet();};
   el.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fbH"><div class="sheet-h" id="fbH">Send feedback <button class="icon-btn" onclick="closeSheet()" aria-label="Close">✕</button></div>
-    <p>For grown-ups. This opens a message in your email or WhatsApp with these details filled in — you can read and change everything before sending.</p>
-    <pre class="fb-pre">${esc(d.trim())}</pre>
-    <p class="muted">It never includes your child’s name, scores, or answers. Please don’t add them.</p>
-    <div class="sheet-acts"><a class="btn btn-pri fb-go" style="background:#2F6FE0" href="${mail}" data-leave-ok="1">✉️ Email draft</a><a class="btn btn-sec fb-go" href="${wa}" target="_blank" rel="noopener" data-leave-ok="1">💬 WhatsApp draft</a></div></div>`;
-  document.body.appendChild(el);}
+    <p>For grown-ups. Edit the message below, then post it on LearnSpark’s GitHub page — or copy it into an email or WhatsApp to whoever shared LearnSpark with you.</p>
+    <label class="fb-lab" for="fbTa">Your message</label>
+    <textarea id="fbTa" class="fb-pre" rows="9" oninput="fbSync()">${esc(d)}</textarea>
+    <p class="fb-pii" id="fbPii" role="alert" hidden></p>
+    <p class="muted">It starts with only the grade, screen, app version and device type — never your child’s name, scores, or answers. Please don’t add them.</p>
+    <div class="sheet-acts"><a class="btn btn-pri fb-go" data-k="gh" style="background:#2F6FE0" href="${L.gh}" target="_blank" rel="noopener" data-leave-ok="1">Post on GitHub (public)</a>
+    <a class="btn btn-sec fb-go" data-k="mail" href="${L.mail}" data-leave-ok="1">✉️ Email draft</a><a class="btn btn-sec fb-go" data-k="wa" href="${L.wa}" target="_blank" rel="noopener" data-leave-ok="1">💬 WhatsApp draft</a></div>
+    <p class="muted fb-note">GitHub issues are public and need a free GitHub sign-in. Email and WhatsApp drafts have no recipient filled in — you choose who gets them.</p></div>`;
+  document.body.appendChild(el);el.querySelectorAll('a.fb-go').forEach(a=>a.addEventListener('click',e=>{if(a.classList.contains('is-off'))e.preventDefault();}));}
 const _osNx=openSettings;
 openSettings=function(){const r=_osNx.apply(this,arguments);const acts=document.querySelector('#sheet .sheet-acts');
   if(acts&&!acts.querySelector('.fb-open'))acts.insertAdjacentHTML('beforeend',`<button class="btn btn-sec fb-open" onclick="openFeedback()">💬 Send feedback</button>`);return r;};
