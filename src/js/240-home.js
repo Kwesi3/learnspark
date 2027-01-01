@@ -76,7 +76,7 @@ renderDash=function(){
       <button class="cl-ni" onclick="openSettings()">${ic('gear')}<span>Settings</span></button>
       <button class="cl-ni" onclick="renderWho()">${ic('people')}<span>Switch Learner</span></button>
       <button class="cl-ni" onclick="renderAbout()">${ic('shield')}<span>About &amp; Privacy</span></button>
-      <div class="cl-foot">Progress is saved only on this device.<br>Not affiliated with the Virginia Department of Education.</div>
+      <div class="cl-foot">Progress is saved only on this device.<br>Not affiliated with or endorsed by the Virginia Department of Education.<br><button class="cl-inline" onclick="renderAbout()">About &amp; privacy</button></div>
     </aside>
     <main class="cl-main">
       <header class="cl-top">
@@ -133,7 +133,7 @@ renderTab=function(){
     </section>
     <section class="cl-focus">
       <div class="cl-panel cl-next">
-        <div class="cl-sh"><h2>Continue learning</h2><span class="cl-sub">${lvl[1]} · ${lvl[2]}</span></div>
+        <div class="cl-sh"><h2>Continue learning</h2><span class="cl-sub">Grade ${ST.grade} · ${ST.grade<=5?'Elementary':'Middle school'}</span></div>
         ${nxt?`<button class="cl-up" onclick="startSkill('${nxt.subj}','${nxt.st.code}')">
           <span class="cl-up-img">${art(skArt(nxt.subj,nxt.st.code),1)}</span>
           <span class="cl-up-b"><span class="cl-kick">Up next · ${SUBJ[nxt.subj].short} · SOL ${nxt.st.code}</span><b>${nxt.st.name}</b><small>${nxt.st.desc}</small>
@@ -149,7 +149,7 @@ renderTab=function(){
         <div class="cl-kpis">
           <div><b>${streak}</b><span>${ic('flame')} Day streak</span></div>
           <div><b>${totalMastered()}</b><span>${ic('medal')} Mastered</span></div>
-          <div><b>${ST.xp}</b><span>${ic('star')} XP</span></div>
+          <div><b>${ST.xp}</b><span>${ic('bolt')} XP points</span></div>
           <div><b>${acc}</b><span>${ic('target')} Accuracy</span></div>
         </div>
       </div>
@@ -185,7 +185,7 @@ renderTab=function(){
 // ── About & privacy ──
 function renderAbout(){
   const g=(n,t,d)=>`<li><b>${n}</b> ${t}<small>${d}</small></li>`;
-  setScreen(`<div class="screen active cl-about">${topBar('About &amp; privacy','How LearnSpark works and how your family’s data is handled','#17324D')}
+  setScreen(`<div class="screen active cl-about">${topBar('About &amp; privacy','How LearnSpark works and how your family’s data is handled','#17324D','routeBack()')}
     <div class="ab-body">
       <section class="ab-hero"><div><div class="cl-eye">About LearnSpark</div><h1>Practice that follows Virginia’s standards, Grades 1–8, kept on your device.</h1>
         <p>LearnSpark is an independent, family-made practice app for Virginia students. It has original questions, lessons, read-aloud stories, and games organized by the Virginia Standards of Learning.</p></div>

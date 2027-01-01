@@ -40,7 +40,7 @@ const FX=(function(){
     explosion(){noise(0.32,0.2);tone(120,0.3,'sawtooth',0.14,50);},
     slice(){tone(1200,0.05,'sine',0.13,400);},
     powerup(){[440,554,659,880].forEach((f,i)=>setTimeout(()=>tone(f,0.1,'triangle',0.16),i*55));},
-    combo(n){tone(600+n*80,0.1,'square',0.15);},
+    combo(n){n=Math.min(12,+n||3);tone(600+n*80,0.1,'square',0.15);},
     tick(){tone(800,0.03,'square',0.06);},
   };
 })();

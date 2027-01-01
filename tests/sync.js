@@ -13,13 +13,13 @@ let fail=0;const ok=m=>console.log('  ✓',m),bad=m=>{fail++;console.log('  ✗'
  const c1=await zA(payload);c1.startsWith('LS1:')&&(await zB(c1))===payload?ok(`compressed code works (${c1.length} chars vs ${payload.length})`):bad('LS1');
  // device B: fresh, load the file
  const B=boot();typeName(B.w,'Kofi');B.w.formGrade(6);B.w.formSave();
- B.w.openSync();B.w.syncPreview(payload);const rows=B.d.querySelectorAll('.sync-row');
+ B.w.GATE_OK_UNTIL=Date.now()+60000;B.w.openSync();B.w.syncPreview(payload);const rows=B.d.querySelectorAll('.sync-row');
  rows.length===1&&rows[0].textContent.includes('New on this device')?ok('preview lists Ama as new'):bad('preview '+rows.length);
  B.w.syncImport();const L=B.w.eval('Object.values(PROFILES.list).map(p=>p.name+":"+p.totalQ).sort().join(",")');
  L==='Ama:120,Kofi:0'?ok('Ama loaded beside Kofi: '+L):bad('import '+L);
  // conflict: device B has newer progress for Ama → unchecked by default
  B.w.eval(`activateProfile('${gid}');ST.totalQ=200;save()`);
- B.w.openSync();B.w.syncPreview(payload);const cb=B.d.querySelector('.sync-prev input');
+ B.w.GATE_OK_UNTIL=Date.now()+60000;B.w.openSync();B.w.syncPreview(payload);const cb=B.d.querySelector('.sync-prev input');
  cb&&!cb.checked&&B.d.querySelector('.sync-row').textContent.includes('newer progress')?ok('newer progress on this device is kept by default'):bad('conflict default');
  // bad input
  B.w.syncPreview('{"hello":1}');B.d.body.textContent.includes('isn’t a LearnSpark')?ok('rejects a non-LearnSpark file'):bad('reject');

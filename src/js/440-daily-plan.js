@@ -45,7 +45,7 @@ function fsEnd(){FS.done=true;clearInterval(FS._tick);const sec=Math.round((Date
   const st=fsStore();const best=st.runs.filter(r=>r.k===fsKind()&&r.c===FS_N).reduce((m,r)=>Math.min(m,r.sec),Infinity);
   st.runs.push({d:Date.now(),day:todayKey(),k:fsKind(),c:FS.c,n:FS.qs.length,sec});if(st.runs.length>100)st.runs.shift();
   const pb=FS.c===FS_N&&sec<best;const fpm=Math.round(FS.c/sec*60);
-  ST.xp+=FS.c;if(FS.c>=18)ST.stars++;save();if(pb||FS.c===FS_N)confetti(innerWidth/2,160,60);
+  ST.xp+=FS.c;if(FS.c>=18)addXP(0,1);save();if(pb||FS.c===FS_N)confetti(innerWidth/2,160,60);
   document.getElementById('fsCard').innerHTML=`<div class="fs-intro"><div class="fs-big">${FS.c===FS_N?'🏆':FS.c>=15?'⭐':'💪'}</div>
     <h2>${FS.c} of ${FS.qs.length} correct</h2><p><b>${clock(sec)}</b> · ${fpm} facts per minute${pb?' · <b class="fs-pb">New best time!</b>':isFinite(best)?` · best ${clock(best)}`:''}</p>
     ${FS.miss.length?`<div class="fs-miss"><b>Practice these:</b> ${FS.miss.map(f=>`<span>${f.t} = ${f.a}</span>`).join('')}</div>`:''}
@@ -63,7 +63,8 @@ function fsToday(){return fsStore().runs.some(r=>r.day===todayKey());}
 
 // ---------- Today's 15 minutes ----------
 function dpState(){const x=ST.extras||(ST.extras={});const k=todayKey();
-  if(!x.daily||x.daily.day!==k||x.daily.grade!==ST.grade){
+  if(x.daily&&x.daily.day===k&&x.daily.grade!==ST.grade){const keep=x.dailyKeep&&x.dailyKeep.day===k?x.dailyKeep:(x.dailyKeep={day:k,g:{}});keep.g[x.daily.grade]=x.daily;x.daily=keep.g[ST.grade]||null;}
+  if(!x.daily||x.daily.day!==k){
     const rec=recommended(3);const a=rec[0],b=rec.find(r=>a&&r.subj!==a.subj)||rec[1];
     const sk=a&&{subj:a.subj,code:a.st.code,name:a.st.name,base:(getSkill(a.subj,a.st.code)||{n:0}).n};
     const miss=ST.missed.length;
@@ -88,7 +89,7 @@ function dpHTML(){const d=dpState(),done=dpDone(d);const steps=[
     alt:d.vid?`<button class="dp-alt" onclick="openVideo('lesson','${d.vid}','${esc(d.skill.name).replace(/'/g,"\\'")}')">▶ Watch lesson</button>`:''}
   ].filter(Boolean);
   const n=steps.filter(s=>done[s.k]).length,all=n===steps.length;
-  if(all&&!d.bonus){d.bonus=true;ST.stars+=2;ST.xp+=20;save();setTimeout(()=>{toast('🌟','Today’s plan complete!','+2 stars and 20 XP');confetti(innerWidth/2,120,80);},300);}
+  if(all&&!d.bonus){d.bonus=true;if(ST.extras.dpBonusDay===todayKey()){save();}else{ST.extras.dpBonusDay=todayKey();addXP(20,2);}setTimeout(()=>{toast('🌟','Today’s plan complete!','+2 stars and 20 XP');confetti(innerWidth/2,120,80);},300);}
   return `<section class="cl-panel dp"><div class="cl-sh"><h2>Today’s 15 minutes</h2><span class="cl-sub">${all?'All done — great work!':`${n} of ${steps.length} done`}</span></div>
     <div class="dp-bar"><i style="width:${n/steps.length*100}%"></i></div>
     <ol class="dp-list">${steps.map((s,i)=>`<li class="dp-step${done[s.k]?' done':''}"><button class="dp-go" onclick="${s.go}" ${done[s.k]?'aria-label="Done: '+s.t.replace(/"/g,'')+'. Do it again"':''}>

@@ -21,7 +21,7 @@ function testSubjects(){return ['math','read','sci','hist'];}
 function renderTestSetup(){
   T.setup=T.setup||{subj:'mixed',n:10,timed:false};const s=T.setup;
   const last=xs().tests.slice(-3).reverse();
-  setScreen(`<div class="screen active">${topBar('SOL Practice Test','Questions like the real test, with feedback at the end','#2F4B7C')}
+  setScreen(`<div class="screen active">${topBar('SOL Practice Test','Questions like the real test, with feedback at the end','#2F4B7C','routeBack()')}
     <div class="act-body"><div class="qc">
       <div class="les-art">${art('gen_test')}</div><p class="test-intro">Answer every question, then submit. Like the real SOL test, you won’t see right or wrong until the end. You can <b>flag</b> questions to come back to and <b>cross out</b> answers you know are wrong.</p>
       <div class="f-label">Subject</div>
@@ -68,7 +68,7 @@ function testDraw(){
       <div class="sm-label">Your order — tap one to take it back</div><div class="sdrop order">${placed.length?placed.map((wi,pi)=>`<button class="pchip" style="border-color:${col};color:${col}" onclick="testUnord(${pi})">${esc(it.words[wi])}</button>`).join(''):'<span class="ph">Tap the items above…</span>'}</div>`;
   }
   setScreenKeepTimer(`<div class="screen active">
-    <div class="topbar calm" style="--acc:#2F4B7C"><button class="tb-back" onclick="inPageConfirm('Leave the test? Your answers will be lost.','Leave test',()=>renderDash())" aria-label="Leave test">←</button>
+    <div class="topbar calm" style="--acc:#2F4B7C"><button class="tb-back" onclick="inPageConfirm('Leave the test? Your answers will be lost.','Leave test',()=>renderTestSetup())" aria-label="Leave test">←</button>
       <div class="tb-user"><div class="tb-name" style="color:#fff">Question ${T.i+1} of ${T.qs.length}</div><div class="tb-sub" style="color:rgba(255,255,255,.9)">${T.label}</div></div>
       <div class="t-time" id="tTime">${testClock()}</div></div>
     <div class="act-body">
@@ -121,7 +121,7 @@ function submitTest(timeUp){
   xs().tests.push({d:Date.now(),label:T.label,n,c,sec,by:Object.values(by)});if(xs().tests.length>40)xs().tests.shift();
   addXP(c*3,pct>=80?5:pct>=60?2:0);
   const weak=Object.values(by).filter(b=>b.c<b.n).sort((a,b)=>a.c/a.n-b.c/b.n)[0];
-  setScreen(`<div class="screen active">${topBar('Test results',T.label,'#2F4B7C')}
+  setScreen(`<div class="screen active">${topBar('Test results',T.label,'#2F4B7C','renderTestSetup()')}
     <div class="act-body"><div class="qc summary">
       ${timeUp?'<p class="muted">Time ran out, so the test was submitted.</p>':''}
       <div class="sum-rings"><div>${ring(pct,110,pct>=80?'#2FB37A':pct>=60?'#F59E0B':'#F06A4D',pct+'%')}</div></div>

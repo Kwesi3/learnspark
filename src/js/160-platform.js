@@ -386,10 +386,10 @@ function renderPracticeShell(){
   const sub=SESSION.mode==='review'?'Fix them to clear the list':`SOL ${SESSION.code} · ${s.label}`;
   setScreen(`<div id="activity" class="screen active">
     <div class="act-top calm" style="--acc:${SESSION.mode==='review'?'#7C5CFA':s.band}">
-      <button class="tb-back" style="background:rgba(255,255,255,.2);color:#fff" onclick="endSession()" aria-label="Finish">←</button>
+      <button class="tb-back" style="background:rgba(255,255,255,.2);color:#fff" onclick="endSession()" aria-label="Back">←</button>
       <div style="flex:1;min-width:0"><div class="act-t">${SESSION.mode==='review'?ic('refresh'):subjIc(SESSION.subj||ST.subject)} ${SESSION.name}</div>
       <div class="act-sub">${sub}</div></div>
-      <button class="act-finish" onclick="endSession()">Finish</button>
+      <button class="act-finish" onclick="endSession()" aria-label="Finish practice">Finish</button>
     </div>
     <div class="prac">
       <main class="prac-main" id="actBody" aria-live="polite"></main>
@@ -567,7 +567,7 @@ function record(correct,answerText,expl){
   SESSION.run=correct?SESSION.run+1:0;SESSION.wrongRun=correct?0:SESSION.wrongRun+1;
   if(SESSION.mode==='skill'&&SESSION.wrongRun>=2){SESSION.needReview=true;SESSION.wrongRun=0;}
   if(correct)ST.xp+=5;
-  if(correct&&SESSION.run&&SESSION.run%5===0){ST.stars++;}
+  if(correct&&SESSION.run&&SESSION.run%5===0){addXP(0,1);}
   // feedback
   const fb=document.getElementById('fbCard');
   const praise=pick(['Correct!','Nice work!','You got it!','Excellent!','Spot on!']);
@@ -575,7 +575,7 @@ function record(correct,answerText,expl){
     fb.className='fb2 ok';
     fb.innerHTML=`<div class="fb2-h">${praise}${delta?` <span class="gain">+${delta}</span>`:''}${SESSION.run>=3?` <span class="fire">${ic('flame')} ${SESSION.run} in a row</span>`:''}</div>
       ${expl?`<div class="fb2-b">${expl}</div>`:''}`;
-    FX.correct();if(SESSION.run>=3)FX.combo&&FX.combo();
+    FX.correct();if(SESSION.run>=3)FX.combo&&FX.combo(SESSION.run);
   } else {
     fb.className='fb2 err';
     fb.innerHTML=`<div class="fb2-h">Not quite — let's learn from it${delta?` <span class="loss">${delta}</span>`:''}</div>
@@ -737,7 +737,7 @@ function renderReport(){
   const pill=r=>{const L=level(r.score,r.n);return `<span class="lv ${L.cls}">${L.t}</span>`;};
   setScreen(`<div class="screen active report">
     <div class="topbar no-print">
-      <button class="tb-back" onclick="renderDash()" aria-label="Back">←</button>
+      <button class="tb-back" onclick="routeBack()" aria-label="Back">←</button>
       <div class="tb-user"><div class="tb-name">📊 Parent report</div><div class="tb-sub">${esc(ST.name)} · Grade ${ST.grade}</div></div>
       <button class="print-btn" onclick="window.print()">🖨️ Print</button>
     </div>

@@ -737,3 +737,30 @@ button.cl-row.cl-link:hover b{color:var(--cblue)}
 @keyframes navInR{from{transform:translateX(48px);opacity:.3}to{transform:none;opacity:1}}
 @keyframes navInL{from{transform:translateX(-48px);opacity:.3}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.cl-bot,.cl-bot button,.cl-bot button span{transition:none}.nav-in-r,.nav-in-l{animation:none}}
+/* ── Phase 1 trust fixes ── */
+/* Family Challenge (and any form field on a white card): dark text on white */
+.qc .f-input,.act-body .f-input,.sheet .f-input{background:#fff;color:#1B2A4A;border:2px solid #94A3B8;-webkit-text-fill-color:#1B2A4A}
+.qc .f-input::placeholder,.act-body .f-input::placeholder{color:#64748B;-webkit-text-fill-color:#64748B}
+.qc .f-input:focus,.act-body .f-input:focus{border-color:#2563EB;background:#fff;outline:3px solid rgba(37,99,235,.25)}
+/* bottom bar: every item shows its name */
+@media (max-width:700px){
+  .cl-bot button{flex-direction:column;gap:2px;min-height:54px;padding:4px 2px}
+  .cl-bot button span{max-width:none;opacity:1;font-size:.66rem;line-height:1.1}
+  .cl-bot button.active{flex:1.25}.cl-bot button.active span{max-width:none}
+  .cl-bot.shrunk{left:8px;right:8px}.cl-bot.shrunk button{min-height:46px}.cl-bot.shrunk button.active span{max-width:none;opacity:1}
+  .cl-bot button .ic{width:21px;height:21px}
+}
+/* grown-up gate */
+.gate p{color:#1B2A4A;line-height:1.5}.gate-hold{position:relative;overflow:hidden;width:100%;min-height:54px;background:#1E293B!important;color:#fff!important;user-select:none;-webkit-user-select:none;touch-action:none}
+.gate-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:#10B981}.gate-hold.holding .gate-fill{width:100%;transition:width 2s linear}
+.gate-t{position:relative}
+@media (prefers-reduced-motion:reduce){.gate-hold.holding .gate-fill{transition:none;width:50%}}
+.undo-bar{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;background:#1E293B;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:92vw}
+.undo-bar button{border:0;background:#FDE68A;color:#3B2A00;font-weight:900;border-radius:10px;padding:8px 14px;cursor:pointer}
+/* rewards strip */
+.wallet{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}.wallet>span{background:#fff;border:2px solid #E2E8F2;border-radius:999px;padding:6px 12px;font-weight:700;color:#1B2A4A;display:inline-flex;gap:6px;align-items:center}
+.wallet small{color:#64748B;font-weight:600}.wallet .ic{width:18px;height:18px}
+.earn-line{margin:6px 0 10px;color:#1B2A4A;font-weight:600;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}.earn-line .ic{width:18px;height:18px}
+.coin-word{font-weight:700}
+.cl-foot .cl-inline{margin-top:6px}
+.cl-foot .cl-inline{color:#DBEAFE;text-decoration:underline}

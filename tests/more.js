@@ -71,7 +71,7 @@ for(const grade of [4,6]){
  // awards
  w.renderDash();w.switchTab('awards');['Test Taker','Super Sleuth','Dressed Up','Family Night'].every(x=>[...d.querySelectorAll('.award:not(.locked) .award-n')].some(e=>e.textContent===x))?ok(`grade ${grade}: new awards unlock`):bad('awards');
  // reset via in-page confirm
- w.openSettings();w.resetLearner();$('#cfYes').click();w.__ST.totalQ===0?ok(`grade ${grade}: reset works with the in-page confirm`):bad('reset');
+ w.GATE_OK_UNTIL=0;w.openSettings();w.resetLearner();const gated=/Grown-ups only/.test($('#sheet').textContent);w.GATE_OK_UNTIL=Date.now()+60000;w.closeSheet();w.resetLearner();$('#dzYes').click();gated&&w.__ST.totalQ===0?ok(`grade ${grade}: reset works behind the grown-up gate and confirm`):bad('reset');
 }
 errors.length?bad('errors: '+[...new Set(errors)].slice(0,6).join(' | ')):ok('no runtime errors');
 console.log(fail.length?`\nFAILED (${fail.length})`:'\nALL PASSED');
