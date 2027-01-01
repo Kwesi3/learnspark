@@ -86,7 +86,9 @@ function elaSeen(gen){if(typeof ST==='undefined'||!ST||!ST.id)return null;ST.ext
 function elaMake(gen,forceLevel){const S=ELA[gen];let l=forceLevel||elaLevel(gen);const seen=elaSeen(gen);let q,sig;
   // if every question at this level was seen recently, step to a neighbouring level before repeating
   const order=[l].concat([2,1,3].filter(x=>x!==l));
-  outer:for(const lv of forceLevel?[l]:order){for(let i=0;i<50;i++){q=elaRaw(S,lv);sig=elaSig(q);if(!seen||!seen.includes(sig)){l=lv;break outer;}}}
+  let found=false;outer:for(const lv of forceLevel?[l]:order){for(let i=0;i<50;i++){q=elaRaw(S,lv);sig=elaSig(q);if(!seen||!seen.includes(sig)){l=lv;found=true;break outer;}}}
+  // rare: still a repeat — keep looking across all levels before giving up
+  if(!found&&seen&&!forceLevel)for(let i=0;i<400;i++){const lv=1+(i%3),x=elaRaw(S,lv),sx=elaSig(x);if(!seen.includes(sx)){q=x;sig=sx;l=lv;break;}}
   if(seen){seen.push(sig);while(seen.length>160)seen.shift();}
   q.sol=S.code;q.lvl=l;q.hard=l===3;q.badge=l===3?'★ Challenge':l===1?'Warm-up · '+S.name:S.name;return q;}
 function elaAdd(g,subj,row){const [code,name,desc,fams]=row;const gen='e'+g+'_'+code.replace(/^\d+\./,'').replace(/\./g,'').toLowerCase();
