@@ -41,8 +41,9 @@ E(`renderAbout()`);/How LearnSpark is checked/.test(D.body.textContent)&&/Access
 E(`(()=>{localStorage.removeItem('ls_qreports');mk(4);beginPractice('math',STRANDS[4].math[0].code);qrOpen();})()`);
 /don’t include names, email addresses, phone numbers/.test($('#sheet').textContent)?ok('report-a-problem warns not to include personal details'):bad('no warning');
 E(`document.getElementById('qrNote').value='Wrong answer. Email me at mom@example.com or 540-555-1234';qrSave();`);
-const saved=E(`JSON.parse(localStorage.getItem('ls_qreports'))[0].note`);
-!/example\.com|555/.test(saved)&&/\[removed\]/.test(saved)?ok(`an email or phone number typed by mistake is removed before saving (“${saved}”)`):bad('scrub '+saved);
+const blocked=E(`localStorage.getItem('ls_qreports')`)===null&&/email address and a phone number/.test($('#qrPii').textContent);
+const scrub=E(`piiScrub('Email mom@example.com or 540-555-1234').out`);
+blocked&&!/example\.com|555/.test(scrub)?ok(`an email or phone number blocks saving until removed, and is scrubbed as a backstop (“${scrub}”)`):bad('scrub '+blocked+' '+scrub);
 const net=fs.readFileSync(path.join(__dirname,'../src/js/497-question-reports.js'),'utf8')+fs.readFileSync(path.join(__dirname,'../src/js/499r-trust2.js'),'utf8');
 !/fetch\(|XMLHttpRequest|sendBeacon/.test(net)?ok('reports are never sent anywhere by the app (no network code); they stay in this device’s storage'):bad('network code found');
 console.log(fail?`\n${fail} FAILED`:'\nall parent/teacher trust checks passed');process.exit(fail?1:0);

@@ -17,8 +17,11 @@ function coinStore(){const x=ST.extras||(ST.extras={});
     c.plane=c.plane||'red';if(c.music==null)c.music=true;c.v=2;}
   if(!c.limitSet&&c.limit===30)c.limit=15;   // default daily game time is 15 minutes unless a grown-up chose otherwise
   return c;}
-function coinAdd(n,why){if(!n)return;const c=coinStore();c.bal=Math.max(0,c.bal+n);save();
-  if(why)toast('🪙',`+${n} coins`,why);}
+// every coin change is labeled and kept in a short history shown in the Arcade
+function coinLog(n,why){const c=coinStore();c.log=c.log||[];c.log.push({t:Date.now(),n,why:why||'Correct answer in practice'});if(c.log.length>40)c.log.splice(0,c.log.length-40);}
+function coinAdd(n,why){if(!n)return;const c=coinStore();c.bal=Math.max(0,c.bal+n);coinLog(n,why);save();
+  if(why)toast('🪙',`${n>0?'+':''}${n} coin${Math.abs(n)===1?'':'s'}`,why);
+  else{const h=document.querySelector('#fbCard .fb2-h');if(h&&!h.querySelector('.coin-earn'))h.insertAdjacentHTML('beforeend',` <span class="coin-earn" title="Coins come from learning">+${n} coin${n===1?'':'s'}</span>`);}}
 function coinGameLeft(){const c=coinStore(),k=todayKey();return Math.max(0,COIN.gameCap-(c.gameDay[k]||0));}
 function playSecToday(){return coinStore().play[todayKey()]||0;}
 function playLeftSec(){const L=coinStore().limit;return L?Math.max(0,L*60-playSecToday()):Infinity;}
@@ -158,7 +161,7 @@ function agToggleMusic(b){const c=coinStore();c.music=!c.music;save();b.innerHTM
   if(c.music&&AG.run&&!AG.over&&!AG.paused)AGS.music(AG_SONGS[AG.key]);else AGS.stop();}
 function agTogglePause(){if(!AG.run||AG.over)return;AG.paused=!AG.paused;if(AG.paused)AGS.stop();else AGS.music(AG_SONGS[AG.key]);
   const b=document.getElementById('agPause');if(b){b.textContent=AG.paused?'▶':'⏸';b.setAttribute('aria-label',AG.paused?'Resume':'Pause');}}
-function agStart(key){const c=coinStore();if(c.bal<COIN.round)return agEnter(key);c.bal-=COIN.round;save();
+function agStart(key){const c=coinStore();if(c.bal<COIN.round)return agEnter(key);c.bal-=COIN.round;coinLog(-COIN.round,'Played a round of '+((AGAMES[key]&&AGAMES[key].title)||'an action game'));save();
   AG.id++;AG.key=key;AG.mod=AG_MODS[key];Object.assign(AG,{score:0,got:0,t:0,over:false,keys:{},ptr:null,paused:false,cd:3.2,lastCd:4,shake:0,parts:[],floats:[]});
   gameShellAG(`<canvas id="agCv" class="ag-cv" tabindex="0" aria-label="${AGAMES[key].title} game. ${AGAMES[key].help}"></canvas>`);
   const pb=document.getElementById('agPause');if(pb)pb.style.display='';

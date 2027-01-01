@@ -35,9 +35,9 @@ function dqEvent(ev,n){const d=dqStore();let changed=false;
 function dqYesterday(){const t=new Date();t.setDate(t.getDate()-1);return todayKey(t);}
 function dqClaim(i){const d=dqStore(),it=d.list[i],q=it&&dqDef(it.id);if(!q||it.claimed||it.p<q.n)return;it.claimed=true;let coins=q.coins,msg=q.t;
   if(d.lastDay!==d.day){d.streak=d.lastDay===dqYesterday()?d.streak+1:1;d.lastDay=d.day;const sb=Math.min(d.streak,7)*2;coins+=sb;msg+=` · day ${d.streak} streak +${sb}`;}
-  coinStore().bal+=coins;d.total++;FX.win&&FX.win();toast('🪙',`+${coins} coins`,msg);
+  coinAdd(coins,'Daily quest: '+msg);d.total++;FX.win&&FX.win();
   if(d.list.every(x=>x.claimed)&&!d.bonus){d.bonus=true;const st=questStore(),left=QPETS.filter(p=>!st.pets.includes(p)&&!QZ.some(z=>z.pet===p));
-    if(left.length){const p=pick(left);st.pets.push(p);if(!st.pet)st.pet=p;setTimeout(()=>dqEgg(p),400);}else{coinStore().bal+=20;toast('🎁','All quests done!','+20 bonus coins');}}
+    if(left.length){const p=pick(left);st.pets.push(p);if(!st.pet)st.pet=p;setTimeout(()=>dqEgg(p),400);}else{coinAdd(20,'All three daily quests done');}}
   save();dqRefresh();}
 function dqEgg(p){const o=document.createElement('div');o.className='dq-egg-ov';o.setAttribute('role','dialog');o.setAttribute('aria-label','A pet egg hatched');
   o.innerHTML=`<div class="dq-egg-card">${qPic('p_'+p,110,110,'qb-pop')}<b>All three quests done!</b><span>Your egg hatched — ${QPET_N[p]} the ${p} joins your team!</span><button class="game-play-btn" onclick="this.closest('.dq-egg-ov').remove()">Yay! ▸</button></div>`;

@@ -184,7 +184,7 @@ function gmPlay(){if(!GMV.ws)return;gmStopGame();const S=GMV.S=gmNew();const cod
   const loop=ts=>{if(!GMV.run)return;const dt=GMV.last?Math.min(0.05,(ts-GMV.last)/1000):1/60;GMV.last=ts;gmStep(S,dt);gmPaint();
     if(S.errs&&!S._shown){S._shown=1;out.textContent='⚠️ Something in your blocks didn’t work: '+S.lastErr;}
     if(S.over){GMV.run=false;gmPaint();AGS.jingle&&AGS.jingle(S.over==='win'?'win':'lose');out.innerHTML=`${S.over==='win'?'🏆 You won!':'💥 Game over.'} Score ${S.score}. Change something and press Play again!`;
-      const g=codeStore().game[GMV.id];if(g&&!g.played){g.played=1;coinStore().bal+=5;save();out.innerHTML+=' <b>🪙 +5 coins for testing your game!</b>';}return;}
+      const g=codeStore().game[GMV.id];if(g&&!g.played){g.played=1;coinAdd(5,'Tested your own game in Game Maker');out.innerHTML+=' <b>🪙 +5 coins for testing your game!</b>';}return;}
     GMV.raf=requestAnimationFrame(loop);};GMV.raf=requestAnimationFrame(loop);}
 function gmStopGame(){GMV.run=false;cancelAnimationFrame(GMV.raf);}
 function gmBindPad(){document.querySelectorAll('.gm-pad button').forEach(b=>{const k=b.dataset.k;

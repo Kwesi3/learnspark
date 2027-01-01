@@ -130,7 +130,7 @@ function qbMonsterAttack(){if(!QB.run)return;const z=QB.zi,dmg=7+z*3+(QB.boss?4:
 function qbGainXP(n){const q=questStore();q.xp+=n;let up=false;while(q.xp>=qNeed(q.lvl)){q.xp-=qNeed(q.lvl);q.lvl++;up=true;}save();
   if(up){QB.levelUp=true;}return up;}
 function qbWin(){if(!QB.run)return;const q=questStore(),z=QZ[QB.zi],first=(q.cleared[z.k]||0)===QB.ni;q.wins++;
-  if(first)q.cleared[z.k]=QB.ni+1;const coins=QB.boss?(first?15:6):3;coinStore().bal+=coins;const el=document.getElementById('agCoins');if(el)el.textContent=coinStore().bal;
+  if(first)q.cleared[z.k]=QB.ni+1;const coins=QB.boss?(first?15:6):3;coinAdd(coins,QB.boss?'Spark Quest boss defeated':'Spark Quest battle won');const el=document.getElementById('agCoins');if(el)el.textContent=coinStore().bal;
   QB.levelUp=false;qbGainXP(QB.boss?50:15);let pet=null;
   if(QB.boss&&!q.pets.includes(z.pet))pet=z.pet;else if(Math.random()<0.22){const left=QPETS.filter(p=>!q.pets.includes(p)&&!QZ.some(zz=>zz.pet===p));if(left.length)pet=pick(left);}
   if(pet){q.pets.push(pet);if(!q.pet)q.pet=pet;}save();AGS.stop();AGS.jingle('win');QB.hero.pose='cheer1';QB.hero.pt=99;

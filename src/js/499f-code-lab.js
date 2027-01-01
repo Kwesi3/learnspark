@@ -277,7 +277,7 @@ async function rbRun(){if(!RBV.ws||RBV.running)return;const ws=RBV.ws,def=RBV.de
     if(fails.length){out.innerHTML=`<p class="rb-near">😮 It worked this time — but I moved the ${def.id==='sort'?'card color':def.id==='wall'?'wall':'line'} and tried again, and it missed. A real robot needs a program that works <b>every</b> time. Try using a sensor!</p>`;return;}}
   if(win){const s=codeStore(),r=s.robot[def.id]||(s.robot[def.id]={}),n=types.filter(t=>t!=='rb_when_start'&&t!=='math_number').length,stars=n<=def.par?3:2,first=!r.stars;
     if(def.id==='run'){const sc=rbScore(R);r.best=Math.max(r.best||0,sc);}
-    const gain=(first?10:0)+(stars===3&&(r.stars||0)<3?5:0);r.stars=Math.max(r.stars||0,stars);coinStore().bal+=gain;save();
+    const gain=(first?10:0)+(stars===3&&(r.stars||0)<3?5:0);r.stars=Math.max(r.stars||0,stars);if(gain)coinAdd(gain,first?'Robot Lab mission complete':'3 stars in Robot Lab');else save();
     AGS.jingle&&AGS.jingle('win');confetti(innerWidth/2,innerHeight/3,60);
     const nxt=RB_LEVELS[RB_LEVELS.indexOf(def)+1];
     out.innerHTML=`<div class="rb-win"><b>🎉 Mission complete! ${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</b>${stars<3?`<span>You used ${n} blocks. Can you do it in ${def.par}? That’s ⭐⭐⭐.</span>`:'<span>Super efficient program!</span>'}${gain?`<span>🪙 +${gain} coins</span>`:''}

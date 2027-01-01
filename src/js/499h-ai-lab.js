@@ -8,7 +8,7 @@
 // they choose to send to the real AI in the claude.ai version).
 // ═══════════════════════════════════════════════════════════════
 function aiStore(){const s=codeStore();return s.ai||(s.ai={done:{},sentences:[],bot:null,tests:0});}
-function aiDone(k,label){const a=aiStore();if(a.done[k])return;a.done[k]=Date.now();coinStore().bal+=10;save();toast('🧠',`${label} complete!`,'+10 coins');}
+function aiDone(k,label){const a=aiStore();if(a.done[k])return;a.done[k]=Date.now();coinAdd(10,`${label} complete`);}
 const AI_ACTS=[
   {k:'teach',ic:'✏️',n:'Teach the Computer',d:'Draw examples and watch a computer learn to recognize them — the way real AI learns from data.'},
   {k:'words',ic:'💬',n:'Word Predictor',d:'Build a tiny language model that guesses the next word. It’s how chatbots write!'},

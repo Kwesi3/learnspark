@@ -33,7 +33,7 @@ w.eval("coinStore().bal=50;coinStore().limit=15;coinStore().play[todayKey()]=15*
 w.eval("coinStore().bal=35;garageTap('car_blue')");const g=w.eval("[coinStore().bal,coinStore().car,coinStore().owned.includes('car_blue')]");
 g[0]===5&&g[1]==='blue'&&g[2]?ok('garage: buying the blue car costs 30 coins and equips it'):bad('garage '+g);
 // arcade shows the section; report shows the time card
-w.eval("renderDash();switchTab('arcade')");const nc=w.document.querySelectorAll('.ag-card').length;nc===4?ok('arcade lists the 4 action games'):bad('arcade cards: '+nc+' '+w.document.body.textContent.slice(0,200));
+w.eval("history.replaceState(null,'','#/learn');renderDash();switchTab('arcade')");const nc=w.document.querySelectorAll('.ag-card').length;nc===4?ok('arcade lists the 4 action games'):bad('arcade cards: '+nc+' '+w.document.body.textContent.slice(0,200));
 w.eval('renderReport()');w.document.querySelector('.ag-limit')?ok('parent report shows the game-time card'):bad('no game-time card');
 // back button returns to the Arcade and stops the game and music
 w.eval("coinStore().bal=20;coinStore().limit=0;agStart('roadrush');agQuit()");
