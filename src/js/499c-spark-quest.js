@@ -190,7 +190,8 @@ function questCredit(q,ok){if(!q||!q._code)return;try{const sec=Math.min(120,(Da
   ST.totalQ++;if(ok)ST.totalC++;const d=dayRec(),before=d.q;d.q++;if(ok)d.c++;d.sec+=sec;ST.subjectN[subj]=(ST.subjectN[subj]||0)+1;
   const r=ensureSkill(subj,code),was=r.score;r.n++;if(ok)r.c++;r.sec+=sec;r.last=Date.now();
   r.score=ok?Math.min(100,r.score+smartGain(r.score)):Math.max(0,r.score-smartLoss(r.score));r.best=Math.max(r.best,r.score);
-  if(r.score>=100&&was<100){r.mastered=Date.now();const sk=skillsFor(subj).find(x=>x.code===code);toast('🏅','Skill mastered!',sk?sk.title||sk.name||code:code);}
+  if(r.score>=90){const dk=todayKey();r.d90=r.d90||[];if(!r.d90.includes(dk)){r.d90.push(dk);if(r.d90.length>4)r.d90.shift();}}
+  if(!r.mastered&&r.d90&&r.d90.length>=2){r.mastered=Date.now();const sk=skillsFor(subj).find(x=>x.code===code);toast('🏅','Skill mastered!',sk?sk.title||sk.name||code:code);}
   ST.strandN[subj+'_'+code]=(ST.strandN[subj+'_'+code]||0)+1;if(!ok)rememberMiss(q,subj,code);if(ok)ST.xp+=5;
   if(before<ST.dailyGoal&&d.q>=ST.dailyGoal)toast('🎯','Daily goal reached!',`${ST.dailyGoal} questions today`);checkAch();save();}catch(e){}}
 

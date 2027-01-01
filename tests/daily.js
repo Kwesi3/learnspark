@@ -9,6 +9,7 @@ for(const grade of [2,4,6]){
  d.body.textContent.includes('20 of 20 correct')?ok(`grade ${grade}: Fact Sprint 20/20 scored`):bad('sprint score '+d.querySelector('#fsCard').textContent.slice(0,80));
  grade>=3?(d.querySelectorAll('.fs-grid i').length>0?ok(`grade ${grade}: times-table map drawn`):bad('grid')):0;
  w.fsQuit();w.switchTab('learn');
+ {const W=w.eval('ST.extras.daily.warm');if(W&&W.kind==='skill'){w.eval(`DP_STEP='warm';beginPractice('${W.subj}','${W.code}')`);for(let k=0;k<5;k++)w.eval('record(true,"x","y");SESSION.answered=false;');w.eval('ST.tab="learn";renderDash();SESSION.gen=null');}}
  d.querySelector('.dp-step.done')?ok(`grade ${grade}: warm-up step checked off`):bad('warm not done');
  // skill step: answer 8
  const D=w.eval('ST.extras.daily');w.eval(`DP_STEP='skill';startSkill('${D.skill.subj}','${D.skill.code}')`);

@@ -18,8 +18,12 @@ const app=document.getElementById('app');
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function pad(n){return String(n).padStart(2,'0');}
 function todayKey(d){d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
-function fmtTime(sec){sec=Math.round(sec||0);if(sec<60)return sec+'s';const m=Math.floor(sec/60);
-  if(m<60)return m+' min';return Math.floor(m/60)+'h '+(m%60)+'m';}
+// Time without false precision: whole minutes, and "less than 1 min" for short spans.
+function fmtTime(sec){sec=+sec||0;if(sec<=0)return '0 min';if(sec<60)return 'less than 1 min';const m=Math.round(sec/60);
+  if(m<60)return m+' min';return Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':'');}
+// Accuracy is always shown with how many questions it is based on.
+function fmtAcc(c,n){return n?`${Math.round(c/n*100)}% of ${n}`:'—';}
+function accPct(c,n){return n?Math.round(c/n*100)+'%':'—';}
 function clock(sec){sec=Math.floor(sec);return pad(Math.floor(sec/60))+':'+pad(sec%60);}
 function plain(html){const d=document.createElement('div');d.innerHTML=String(html||'');return d.textContent||'';}
 
@@ -44,18 +48,23 @@ function getSkill(subj,code){return ST.skills[skillKey(subj,code)]||null;}
 function ensureSkill(subj,code){const k=skillKey(subj,code);
   return ST.skills[k]||(ST.skills[k]={score:0,n:0,c:0,sec:0,best:0,last:0,mastered:0});}
 function scoreOf(subj,code){const s=getSkill(subj,code);return s?s.score:0;}
-function level(score,n){
+// Mastery rule (shown to children and parents): SmartScore 90 or higher on two different days.
+// Skills that earned a medal under the old rule (SmartScore 100) keep it.
+const MASTERY_RULE='SmartScore 90 or higher on two different days';
+function mastR(r){return !!(r&&(r.mastered||(r.d90&&r.d90.length>=2)));}
+function isMastered(subj,code){return mastR(getSkill(subj,code));}
+function level(score,n,m){
   if(!n)return {t:'Not started',cls:'lv0'};
-  if(score>=100)return {t:'Mastered',cls:'lv4'};
-  if(score>=90)return {t:'Challenge zone',cls:'lv3'};
+  if(m)return {t:'Mastered',cls:'lv4'};
+  if(score>=90)return {t:'Almost mastered',cls:'lv3'};
   if(score>=80)return {t:'Proficient',cls:'lv2'};
   return {t:'Practicing',cls:'lv1'};
 }
 // SmartScore: big gains early, small gains near the top; mistakes cost more in the challenge zone.
 function smartGain(s){return s<40?12:s<60?9:s<80?6:s<90?4:2;}
 function smartLoss(s){return s<50?4:s<80?7:s<90?9:12;}
-function ring(score,size,color,label){
-  const done=score>=100;
+function ring(score,size,color,label,mast){
+  const done=mast!==undefined?!!mast:score>=100;
   return `<div class="ring${done?' ring-done':''}" style="--p:${score};--c:${done?'#F59E0B':color};width:${size}px;height:${size}px;font-size:${Math.round(size*.3)}px">
     <span>${done?ic('medal'):(label!==undefined?label:score)}</span></div>`;
 }
@@ -69,7 +78,7 @@ function dayStreak(){
   while(ST.days[todayKey(d)]&&ST.days[todayKey(d)].q){n++;d.setDate(d.getDate()-1);}
   return n;
 }
-function totalMastered(){return allSkills().filter(x=>scoreOf(x.subj,x.st.code)>=100).length;}
+function totalMastered(){return allSkills().filter(x=>isMastered(x.subj,x.st.code)).length;}
 
 // ── toast / achievements ──
 function toast(icon,kicker,title){
@@ -218,10 +227,10 @@ function switchTab(t){ST.tab=t;document.querySelectorAll('.tab').forEach(b=>b.cl
 function skillChip(x){
   const s=SUBJ[x.subj];const sk=getSkill(x.subj,x.st.code);const sc=sk?sk.score:0;
   return `<button class="rec" onclick="startSkill('${x.subj}','${x.st.code}')">
-    ${ring(sc,46,s.color)}
+    ${ring(sc,46,s.color,undefined,mastR(sk))}
     <span class="rec-txt"><span class="rec-k" style="color:${s.color}">${subjIc(x.subj)} ${s.short} · ${x.st.code}</span>
     <span class="rec-n">${x.st.name}</span>
-    <span class="rec-s">${sk&&sk.n?level(sc,sk.n).t:'New skill'}</span></span>
+    <span class="rec-s">${sk&&sk.n?level(sc,sk.n,mastR(sk)).t:'New skill'}</span></span>
     <span class="rec-go" style="background:${s.color}">${sk&&sk.n?'Continue':'Start'}</span></button>`;
 }
 function renderTab(){
@@ -245,7 +254,7 @@ function renderTab(){
       </div>
       <div class="sec-title">Subjects</div>
       <div class="subj-grid">${Object.entries(SUBJ).map(([k,s])=>{
-        const sk=skillsFor(k);const m=sk.filter(st=>scoreOf(k,st.code)>=100).length;
+        const sk=skillsFor(k);const m=sk.filter(st=>isMastered(k,st.code)).length;
         const avg=sk.length?Math.round(sk.reduce((a,st)=>a+scoreOf(k,st.code),0)/sk.length):0;
         return `<button class="subj ${k}" onclick="openSubject('${k}')">
           <span class="subj-art-wrap" style="background:${s.lt}">${subjArt(k,110)}</span>
@@ -264,13 +273,13 @@ function renderTab(){
           ${hi>0?`<span class="gcard-hi">${ic('trophy')} ${hi}</span>`:''}<span class="gcard-ic">${gameImg(k)}</span>
           <span class="gcard-t">${g.title}</span><span class="gcard-d">${g.desc}</span></button>`;}).join('')}</div>`;
   } else {
-    const mast=allSkills().filter(x=>scoreOf(x.subj,x.st.code)>=100);
+    const mast=allSkills().filter(x=>isMastered(x.subj,x.st.code));
     c.innerHTML=`${renderShop()}<div class="sec-title">Awards · ${ST.achievements.length}/${ACH.length}</div>
       <div class="award-grid">${ACH.map(a=>{const got=ST.achievements.includes(a.id);
         return `<div class="award${got?'':' locked'}"><div class="award-ic">${badge(a,got)}</div><div class="award-n">${a.label}</div><div class="award-d">${a.d}</div></div>`;}).join('')}</div>
       <div class="sec-title">Mastered skills · ${mast.length}</div>
       ${mast.length?`<div class="rec-list">${mast.map(skillChip).join('')}</div>`:
-        `<div class="empty">${mascot(70,'think')}<br>No mastered skills yet. Reach a SmartScore of 100 in any skill to earn its medal</div>`}`;
+        `<div class="empty">${mascot(70,'think')}<br>No mastered skills yet. Reach a SmartScore of 90 or higher on two different days to earn a skill’s medal</div>`}`;
   }
 }
 
@@ -281,11 +290,11 @@ function openSubject(subj,filter){
   ST.subject=subj;if(filter)_filter=filter;const s=SUBJ[subj];const gc=gradeContent();
   const sk=skillsFor(subj);
   const keep=st=>{const r=getSkill(subj,st.code);const n=r?r.n:0,sc=r?r.score:0;
-    return _filter==='all'||(_filter==='todo'&&!n)||(_filter==='doing'&&n&&sc<100)||(_filter==='done'&&sc>=100);};
-  const row=st=>{const r=getSkill(subj,st.code);const n=r?r.n:0,sc=r?r.score:0;const lv=level(sc,n);
+    return _filter==='all'||(_filter==='todo'&&!n)||(_filter==='doing'&&n&&!mastR(r))||(_filter==='done'&&mastR(r));};
+  const row=st=>{const r=getSkill(subj,st.code);const n=r?r.n:0,sc=r?r.score:0;const lv=level(sc,n,mastR(r));
     return `<div class="skill">
       <button class="skill-main" onclick="startSkill('${subj}','${st.code}')">
-        <span class="sk-thumb">${art(skArt(subj,st.code),1)}</span>${ring(sc,52,s.color)}
+        <span class="sk-thumb">${art(skArt(subj,st.code),1)}</span>${ring(sc,52,s.color,undefined,mastR(r))}
         <span class="skill-info"><span class="skill-code" style="background:${s.lt};color:${s.dk}">SOL ${st.code}</span>${typeof STUDY!=='undefined'&&STUDY[st.gen]?`<span class="sg-badge">📘 Study guide${sgDone(st.gen)?' ✓':''}</span>`:''}
         <span class="skill-name">${st.name}</span><span class="skill-desc">${st.desc}</span></span>
         <span class="lv ${lv.cls}">${lv.t}</span></button>
@@ -297,8 +306,8 @@ function openSubject(subj,filter){
     body=Object.keys(FAMILY).filter(f=>groups[f]).map(f=>`<div class="fam"><div class="fam-h"><span class="fam-code" style="background:${s.color}">${gc}.${f}</span>${FAMILY[f]}</div>${groups[f].map(row).join('')}</div>`).join('');
   } else body=sk.filter(keep).map(row).join('');
   const counts={all:sk.length,todo:sk.filter(st=>!(getSkill(subj,st.code)||{}).n).length,
-    doing:sk.filter(st=>{const r=getSkill(subj,st.code);return r&&r.n&&r.score<100;}).length,
-    done:sk.filter(st=>scoreOf(subj,st.code)>=100).length};
+    doing:sk.filter(st=>{const r=getSkill(subj,st.code);return r&&r.n&&!mastR(r);}).length,
+    done:sk.filter(st=>isMastered(subj,st.code)).length};
   setScreen(`<div id="strands" class="screen active">
     <div class="topbar calm" style="--acc:${s.band}">
       <button class="tb-back" onclick="renderDash()" aria-label="Back">←</button>
@@ -399,7 +408,7 @@ function renderPracticeShell(){
         <div class="side-box"><div class="side-l">Time</div><div class="side-v" id="sT">00:00</div></div>
         ${SESSION.mode==='review'
           ?`<div class="side-box side-score"><div class="side-l">Left to fix</div><div class="side-v" id="sLeft">${SESSION.queue.length}</div></div>`
-          :`<div class="side-box side-score"><div class="side-l">SmartScore</div><div id="sRing">${ring(scoreOf(SESSION.subj,SESSION.code),70,col)}</div><div class="side-lv" id="sLv"></div></div>`}
+          :`<div class="side-box side-score"><div class="side-l">SmartScore</div><div id="sRing">${ring(scoreOf(SESSION.subj,SESSION.code),70,col,undefined,isMastered(SESSION.subj,SESSION.code))}</div><div class="side-lv" id="sLv"></div><div class="side-rule" id="sRule"></div></div>`}
       </aside>
     </div></div>`);
   SESSION.active=true;
@@ -410,8 +419,8 @@ function updateSide(){
   const q=document.getElementById('sQ');if(q)q.textContent=SESSION.n;
   if(SESSION.mode==='review'){const l=document.getElementById('sLeft');if(l)l.textContent=SESSION.queue.length;return;}
   const r=getSkill(SESSION.subj,SESSION.code)||{score:0,n:0};
-  const rg=document.getElementById('sRing');if(rg)rg.innerHTML=ring(r.score,70,sessColor());
-  const lv=document.getElementById('sLv');if(lv){const L=level(r.score,r.n||1);lv.textContent=L.t;lv.className='side-lv '+L.cls;}
+  const rg=document.getElementById('sRing');if(rg)rg.innerHTML=ring(r.score,70,sessColor(),undefined,mastR(r));
+  const lv=document.getElementById('sLv');if(lv){const L=level(r.score,r.n||1,mastR(r));lv.textContent=L.t;lv.className='side-lv '+L.cls;}
 }
 function nextQuestion(){
   let q;
@@ -556,7 +565,8 @@ function record(correct,answerText,expl){
     r.n++;if(correct)r.c++;r.sec+=sec;r.last=Date.now();
     r.score=correct?Math.min(100,r.score+smartGain(r.score)):Math.max(0,r.score-smartLoss(r.score));
     delta=r.score-was;r.best=Math.max(r.best,r.score);
-    if(r.score>=100&&was<100){r.mastered=Date.now();SESSION.justMastered=true;}
+    if(r.score>=90){const dk=todayKey();r.d90=r.d90||[];if(!r.d90.includes(dk)){r.d90.push(dk);if(r.d90.length>4)r.d90.shift();}}
+    if(!r.mastered&&r.d90&&r.d90.length>=2){r.mastered=Date.now();SESSION.justMastered=true;}
     ST.strandN[SESSION.subj+'_'+SESSION.code]=(ST.strandN[SESSION.subj+'_'+SESSION.code]||0)+1;
     if(!correct&&SESSION.q.type!=='race')rememberMiss(SESSION.q,SESSION.subj,SESSION.code);
   } else {
@@ -614,8 +624,8 @@ function showMastery(){
   document.getElementById('actBody').innerHTML=`<div class="qc mastery">
     <div class="mast-img">${art('gen_mastered')}</div><div class="m-t">Skill mastered!</div>
     <div class="m-s">${SESSION.name} · SOL ${SESSION.code}</div>
-    <div class="m-d">You reached a SmartScore of 100. That means you really know this skill. +50 XP · +10 stars</div>
-    <div class="btns"><button class="btn btn-sec" onclick="showCertificate('Skill Mastered: ${esc(SESSION.name)}','reached a SmartScore of 100 in SOL ${SESSION.code}')">🎓 Certificate</button><button class="btn btn-sec" onclick="endSession()">See summary</button>
+    <div class="m-d">You reached a SmartScore of 90 or higher on two different days. That means you really know this skill. +50 XP · +10 stars</div>
+    <div class="btns"><button class="btn btn-sec" onclick="showCertificate('Skill Mastered: ${esc(SESSION.name)}','reached a SmartScore of 90 or higher on two different days in SOL ${SESSION.code}')">🎓 Certificate</button><button class="btn btn-sec" onclick="endSession()">See summary</button>
     <button class="btn btn-pri" style="background:${col}" onclick="goNextSkill()">Next skill →</button></div></div>`;
 }
 function goNextSkill(){const r=recommended(3).find(x=>!(x.subj===SESSION.subj&&x.st.code===SESSION.code));
@@ -628,20 +638,20 @@ function endSession(){
   const from=SESSION.startScore,to=sk?sk.score:0;
   const msg=SESSION.mode==='review'
     ?(SESSION.fixed?`You fixed ${SESSION.fixed} mistake${SESSION.fixed===1?'':'s'}. That's how real learning happens.`:'Mistakes are how we learn. Try these again soon.')
-    :to>=100?'Mastered! Time to take on a new skill.':to>from?`Your SmartScore went up by ${to-from}. Keep going to reach 100!`:
+    :mastR(sk)?'Mastered! Time to take on a new skill.':to>=90?`SmartScore ${to}. Reach 90 or higher again on another day to master this skill.`:to>from?`Your SmartScore went up by ${to-from}. Reach 90 on two different days to master it.`:
      'Some questions were tricky today. A quick lesson can help — then try again.';
   const s=SUBJ[SESSION.subj];
   setScreen(`<div class="screen active" style="background:var(--bg)">
     <div class="act-top calm" style="--acc:${SESSION.mode==='review'?'#7C5CFA':s.band}">
       <div class="act-t" style="text-align:center">Session summary</div></div>
     <div class="act-body"><div class="qc summary">
-      ${SESSION.mode==='skill'?`<div class="sum-rings"><div>${ring(from,74,'#94A3B8')}<small>Before</small></div><div class="sum-arrow">→</div><div>${ring(to,96,col)}<small>Now</small></div></div>`:
+      ${SESSION.mode==='skill'?`<div class="sum-rings"><div>${ring(from,74,'#94A3B8',undefined,false)}<small>Before</small></div><div class="sum-arrow">→</div><div>${ring(to,96,col,undefined,mastR(sk))}<small>Now</small></div></div>`:
         `<div class="medal medal-ic">${ic('refresh')}</div>`}
       <div class="m-t">${SESSION.name}</div>
       <div class="m-d">${msg}</div>
       <div class="sum-grid">
         <div><b>${SESSION.n}</b><span>questions</span></div><div><b>${SESSION.c}</b><span>correct</span></div>
-        <div><b>${pct}%</b><span>accuracy</span></div><div><b>${fmtTime(SESSION.sec)}</b><span>time</span></div></div>
+        <div><b>${pct}%</b><span>accuracy (${SESSION.c} of ${SESSION.n})</span></div><div><b>${fmtTime(SESSION.sec)}</b><span>time</span></div></div>
       <div class="xp-pop">+${bonus} bonus XP</div>
       <div class="btns">
         ${SESSION.mode==='skill'?`<button class="btn btn-sec" onclick="openLesson('${SESSION.subj}','${SESSION.code}')">${ic('lesson')} Lesson</button>
@@ -730,11 +740,11 @@ function renderReport(){
   const maxQ=Math.max(5,...days.map(d=>d.q));const wk=days.slice(7);
   const wkQ=wk.reduce((a,d)=>a+d.q,0),wkC=wk.reduce((a,d)=>a+d.c,0),wkSec=wk.reduce((a,d)=>a+d.sec,0);
   const totSec=Object.values(ST.skills).reduce((a,s)=>a+(s.sec||0),0);
-  const rows=allSkills().map(x=>{const r=getSkill(x.subj,x.st.code)||{score:0,n:0,c:0,sec:0,last:0};return Object.assign({subj:x.subj,st:x.st},r);});
-  const attention=rows.filter(r=>r.n>=8&&r.score<100&&(r.c/r.n<0.65||(r.score<50&&r.n>=12))).sort((a,b)=>a.c/a.n-b.c/b.n);
+  const rows=allSkills().map(x=>{const r=getSkill(x.subj,x.st.code)||{score:0,n:0,c:0,sec:0,last:0};return Object.assign({subj:x.subj,st:x.st,m:mastR(r)},r);});
+  const attention=rows.filter(r=>r.n>=8&&!r.m&&(r.c/r.n<0.65||(r.score<50&&r.n>=12))).sort((a,b)=>a.c/a.n-b.c/b.n);
   const strengths=rows.filter(r=>r.score>=90).sort((a,b)=>b.score-a.score);
   const lastDate=t=>t?new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'—';
-  const pill=r=>{const L=level(r.score,r.n);return `<span class="lv ${L.cls}">${L.t}</span>`;};
+  const pill=r=>{const L=level(r.score,r.n,r.m);return `<span class="lv ${L.cls}">${L.t}</span>`;};
   setScreen(`<div class="screen active report">
     <div class="topbar no-print">
       <button class="tb-back" onclick="routeBack()" aria-label="Back">←</button>
@@ -746,7 +756,7 @@ function renderReport(){
         <p>Grade ${ST.grade} · Virginia SOL (Grade ${gc} skills) · ${now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</p></div></div>
       <div class="rep-tiles">
         <div><b>${wkQ}</b><span>questions this week</span></div>
-        <div><b>${wkQ?Math.round(wkC/wkQ*100)+'%':'—'}</b><span>accuracy this week</span></div>
+        <div><b>${accPct(wkC,wkQ)}</b><span>accuracy this week${wkQ?` · ${wkC} of ${wkQ} right`:''}</span></div>
         <div><b>${fmtTime(wkSec)}</b><span>practice time this week</span></div>
         <div><b>${totalMastered()}/${allSkills().length}</b><span>skills mastered</span></div>
         <div><b>${dayStreak()}</b><span>day streak</span></div>
@@ -769,8 +779,8 @@ function renderReport(){
       ${Object.entries(SUBJ).map(([k,s])=>`<h2 style="color:${s.dk}">${subjIc(k)} ${s.label}</h2>
         <div class="tbl-wrap"><table class="tbl"><thead><tr><th>SOL</th><th>Skill</th><th>SmartScore</th><th>Status</th><th>Questions</th><th>Accuracy</th><th>Time</th><th>Last</th></tr></thead>
         <tbody>${rows.filter(r=>r.subj===k).map(r=>`<tr class="${r.n?'':'dim'}"><td>${r.st.code}</td><td>${r.st.name}</td>
-          <td><div class="mini"><div style="width:${r.score}%;background:${r.score>=100?'#F59E0B':s.color}"></div></div>${r.score}</td>
-          <td>${pill(r)}</td><td>${r.n}</td><td>${r.n?Math.round(r.c/r.n*100)+'%':'—'}</td><td>${r.n?fmtTime(r.sec):'—'}</td><td>${lastDate(r.last)}</td></tr>`).join('')}</tbody></table></div>`).join('')}
+          <td><div class="mini"><div style="width:${r.score}%;background:${r.m?'#F59E0B':s.color}"></div></div>${r.score}</td>
+          <td>${pill(r)}</td><td>${r.n}</td><td>${fmtAcc(r.c,r.n)}</td><td>${r.n?fmtTime(r.sec):'—'}</td><td>${lastDate(r.last)}</td></tr>`).join('')}</tbody></table></div>`).join('')}
       ${(()=>{const r=rstate();const done=STORIES.filter(b=>r.books[b.id]);
         const wk=days.slice(7).reduce((a,d)=>a+((ST.days[d.k]||{}).rsec||0),0);
         const tw=Object.entries(r.tricky).sort((a,b)=>b[1]-a[1]).slice(0,16);
@@ -778,8 +788,8 @@ function renderReport(){
         <div class="rep-tiles"><div><b>${done.length}/${STORIES.length}</b><span>books finished</span></div>
           <div><b>${r.words}</b><span>words read aloud to Sparky</span></div>
           <div><b>${fmtTime(wk)}</b><span>reading time this week</span></div>
-          <div><b>${r.qN?Math.round(r.qC/r.qN*100)+'%':'—'}</b><span>story questions right</span></div>
-          <div><b>${r.proofN?Math.round(r.proofC/r.proofN*100)+'%':'—'}</b><span>proof found on first try</span></div>
+          <div><b>${accPct(r.qC,r.qN)}</b><span>story questions right${r.qN?` · ${r.qC} of ${r.qN}`:''}</span></div>
+          <div><b>${accPct(r.proofC,r.proofN)}</b><span>proof found on first try${r.proofN?` · ${r.proofC} of ${r.proofN}`:''}</span></div>
           <div><b>${r.swapN?r.swapC+'/'+r.swapN:'—'}</b><span>Sound Swap words</span></div></div>
         ${done.length?`<div class="tbl-wrap" style="margin-top:12px"><table class="tbl"><thead><tr><th>Book</th><th>Level</th><th>Stars</th><th>Questions</th><th>Times read</th><th>Last</th></tr></thead><tbody>
           ${done.map(b=>{const x=r.books[b.id];return `<tr><td>${b.title}</td><td>${BOOK_LEVELS[b.level].label}</td><td>${starStr(x.stars)}</td><td>${x.qC}/${x.qN}</td><td>${x.done}</td><td>${lastDate(x.last)}</td></tr>`;}).join('')}</tbody></table></div>`:''}
@@ -796,7 +806,7 @@ function renderReport(){
           ${t.map(r=>{const w=(r.by||[]).filter(b=>b.c<b.n).sort((a,b)=>a.c/a.n-b.c/b.n)[0];return `<tr><td>${lastDate(r.d)}</td><td>${r.label}</td><td><b>${Math.round(r.c/r.n*100)}%</b> (${r.c}/${r.n})</td><td>${fmtTime(r.sec)}</td><td>${w?SUBJ[w.subj].short+' '+w.code+' '+w.name:'—'}</td></tr>`;}).join('')}</tbody></table></div>`:'<p class="muted">No practice tests yet. Start one from the Learn tab.</p>'}
           <h2 style="color:#6D28D9">📈 Reading speed</h2>${fl.length?`${chart}<p class="muted">Words read correctly per minute when reading a whole book aloud to Sparky${fl.length<2?' (one book so far)':''}. Most recent: <b>${fl[fl.length-1].wcpm}</b>. Watch the trend over weeks rather than any single number: speech recognition isn’t a formal fluency test.</p>`:'<p class="muted">Appears after your child reads a whole book aloud to Sparky.</p>'}
           ${gs.length||x.cases.n?`<h2>🎮 Learning games</h2><div class="rep-tiles">${x.cases.n?`<div><b>${x.cases.c}/${x.cases.n}</b><span>detective cases solved with proof</span></div>`:''}${gs.map(k=>`<div><b>${ST.gameHi[k]}</b><span>best score · ${gnames[k]}</span></div>`).join('')}</div>`:''}`;})()}
-      <p class="rep-note"><b>How SmartScore works:</b> each skill starts at 0. Correct answers raise the score (quickly at first, slowly near the top) and mistakes lower it, more so above 90. 80 = proficient, 90–99 = challenge zone, 100 = mastered. ${ST.missed.length} missed question${ST.missed.length===1?' is':'s are'} saved for review.<br><br>LearnSpark is an independent practice app. It is not affiliated with or endorsed by the Virginia Department of Education, and SmartScores are practice indicators, not official SOL scores.</p>
+      <p class="rep-note"><b>How SmartScore works:</b> each skill starts at 0. Correct answers raise the score (quickly at first, slowly near the top) and mistakes lower it, more so above 90. 80 = proficient, 90+ = almost mastered. <b>Mastered = ${MASTERY_RULE}</b> (skills that reached 100 before January 2027 keep their medal). ${ST.missed.length} missed question${ST.missed.length===1?' is':'s are'} saved for review.<br><br>LearnSpark is an independent practice app. It is not affiliated with or endorsed by the Virginia Department of Education, and SmartScores are practice indicators, not official SOL scores.</p>
     </div></div>`);
 }
 

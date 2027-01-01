@@ -41,13 +41,13 @@ for(const grade of [4,6]){
   }
   ok(`grade ${grade}: every History strand practiced to SmartScore 100 (including ${wrongTried.multi} wrong select-all and ${wrongTried.order} wrong ordering answers)`);
   const missed=w.__ST.missed.filter(m=>m.subj==='hist');
-  if(missed.length){w.startReview();let g2=0;while(w.__S.mode==='review'&&w.__ST.missed.length&&g2++<80){const q=w.__S.q;
+  if(missed.length){w.__ST.missed.forEach(m=>m.due=w.todayKey());w.startReview();let g2=0;while(w.__S.mode==='review'&&w.__S.queue.length&&g2++<80){const q=w.__S.q;
     if(q.type==='mc')w.pickOpt(q.opts.findIndex(o=>String(o)===String(q.answer)));
     else if(q.type==='multi'){q.opts.forEach((o,i)=>{if(q.answers.includes(o))w.toggleMulti(i);});w.checkMulti();}
     else if(q.type==='order'){q.items.forEach(it=>{const i=w.__S.words.findIndex((x,j)=>x===it&&!w.__S.placed.includes(j));w.sAdd(i);});w.checkOrder();}
     else{w.showRaceModel&&w.showRaceModel();w.raceSelf&&w.raceSelf(true);}
     w.afterAnswer();}
-   w.__ST.missed.length===0?ok(`grade ${grade}: missed History questions (incl. select-all/order) work in Review`):bad('review left '+w.__ST.missed.length);}
+   w.missDue().length===0&&w.__ST.missed.every(m=>m.step===1)?ok(`grade ${grade}: missed History questions (incl. select-all/order) work in Review and come back in 3 days`):bad('review left '+w.missDue().length);}
   w.renderReport();d.body.textContent.includes('History & Social Science')?ok(`grade ${grade}: parent report includes History`):bad('report');
   w.renderDash();w.strategyGo();(d.getElementById('activity')||d.querySelector('.lesson')||d.querySelector('.shelf'))?ok(`grade ${grade}: “Practice it” opens a matching activity`):bad('strategy go');
 }

@@ -150,13 +150,13 @@ renderTab=function(){
           <div><b>${streak}</b><span>${ic('flame')} Day streak</span></div>
           <div><b>${totalMastered()}</b><span>${ic('medal')} Mastered</span></div>
           <div><b>${ST.xp}</b><span>${ic('bolt')} XP points</span></div>
-          <div><b>${acc}</b><span>${ic('target')} Accuracy</span></div>
+          <div><b>${acc}</b><span>${ic('target')} Accuracy${ST.totalQ?` · ${ST.totalQ} answered`:''}</span></div>
         </div>
       </div>
     </section>
     <div class="cl-sh"><h2>Choose a subject</h2></div>
     <section class="cl-subjects">${Object.entries(SUBJ).map(([k,s])=>{
-      const sk=skillsFor(k);const m=sk.filter(x=>scoreOf(k,x.code)>=100).length;
+      const sk=skillsFor(k);const m=sk.filter(x=>isMastered(k,x.code)).length;
       const avg=sk.length?Math.round(sk.reduce((a,x)=>a+scoreOf(k,x.code),0)/sk.length):0;
       return `<button class="cl-subj" onclick="openSubject('${k}')"><span class="cl-subj-img">${subjArt(k,320)}</span>
         <span class="cl-subj-b"><span class="cl-chip" style="background:${s.lt};color:${s.dk}">${CL_CODE[k]||k.toUpperCase()}</span>
@@ -210,7 +210,7 @@ function renderAbout(){
           </ul>
           <p class="ab-small">Skills are labeled with the matching standard code, such as SOL 7.PFA.3 or CE.2, so you can compare them with your child’s classwork. Official standards and released test items are on the <a href="https://www.doe.virginia.gov/teaching-learning-assessment/student-assessment/sol-practice-items-all-subjects" target="_blank" rel="noopener">Virginia Department of Education website</a>.</p></section>
         <section class="cl-panel"><h2>${ic('target')} About SmartScores</h2>
-          <p>A SmartScore shows how steadily a child answers questions in one skill. It rises with correct answers and dips after mistakes. It reaches 100 when a skill is mastered.</p>
+          <p>A SmartScore shows how steadily a child answers questions in one skill. It rises with correct answers and dips after mistakes. A skill is <b>mastered</b> when the SmartScore is 90 or higher on two different days, so one lucky streak is not enough. Skills that reached 100 before January 2027 keep their medal.</p>
           <p>As the SmartScore climbs past 40, and more past 70, harder <b>Challenge</b> questions (marked with a gold star) are mixed in and earn bonus XP. Children can also turn on <b>Challenge</b> in the practice screen. LearnSpark remembers which questions a child has already seen, so practice keeps moving to new ones.</p>
           <p class="ab-small">SmartScores are practice indicators only. They are not SOL test scores and do not predict an official result.</p></section>
         <section class="cl-panel"><h2>${ic('star')} Content and pictures</h2>
