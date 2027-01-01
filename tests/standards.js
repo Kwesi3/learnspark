@@ -7,7 +7,8 @@ const mk=(store)=>new JSDOM(html,{runScripts:'dangerously',url:'https://example.
   w.matchMedia=()=>({matches:false,addEventListener(){}});if(store)for(const [k,v] of Object.entries(store))w.localStorage.setItem(k,v);}}).window;
 let fail=0;const ok=m=>console.log('  ✓',m),bad=m=>{fail++;console.log('  ✗',m);};
 const w=mk();
-const codes=(g,s)=>w.eval(`(STRANDS[${g}].${s}||[]).map(x=>x.code).join(' ')`);
+// the original strand skills (Phase 2 English sub-standard skills, marked ela, are checked in tests/ela.js)
+const codes=(g,s)=>w.eval(`(STRANDS[${g}].${s}||[]).filter(x=>!x.ela).map(x=>x.code).join(' ')`);
 const expect={'4 math':'4.NS.1 4.NS.2 4.NS.3 4.NS.4 4.NS.5 4.CE.1 4.CE.2 4.CE.3 4.CE.4 4.MG.1 4.MG.2 4.MG.3 4.MG.4 4.MG.5 4.MG.6 4.PS.1 4.PS.2 4.PFA.1',
   '4 sci':'4.2 4.3 4.4 4.5 4.6 4.7 4.8','6 sci':'6.2 6.3 6.4 6.5 6.6 6.7 6.8 6.9','4 read':'4.RV 4.RL 4.RI','4 write':'4.W 4.LU',
   '6 read':'6.RV 6.RL 6.RI','6 write':'6.W 6.LU','7 read':'7.RV 7.RL 7.RI','8 write':'8.W 8.LU'};

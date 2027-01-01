@@ -29,6 +29,10 @@ STEPS = [
     ('move progress', "openSync()"),
     ('worksheets', "closeSheet();openWorksheets('math');WS.n=10;wsMake()"),
     ('practice test', "renderDash();T.setup={subj:'math',n:10,timed:false};startTest()"),
+    ('english-skill', "beginPractice('read',skillsFor('read').find(s=>s.ela).code)"),
+    ('compose', "beginPractice('write',skillsFor('write').find(s=>ELA[s.gen]&&ELA[s.gen].fams.includes('compose')).code);(()=>{const q=Object.assign(EF.compose.gen(ST.grade,2),{sol:'x',badge:'Write'});SESSION.q=q;SESSION.answered=false;const b=document.getElementById('actBody');b.innerHTML='';renderQuestion(q,b);document.getElementById('cpText').value='First, i wrote this. Then I checked it.';checkCompose();})()"),
+    ('ela-guide', "openLesson('write',skillsFor('write').find(s=>s.ela).code)"),
+    ('coverage', "renderCoverage()"),
 ]
 
 

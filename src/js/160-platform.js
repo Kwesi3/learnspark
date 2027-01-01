@@ -4,7 +4,7 @@
 // ═══════════════════════════════════════════════════════════════
 const SUBJ={
   math:{label:'Mathematics',short:'Math',icon:'🔢',color:'#2F6FE0',dk:'#1D4AA8',lt:'#DCE8FF',band:'#4C8DF6'},
-  read:{label:'Reading',short:'Reading',icon:'📖',color:'#17885A',dk:'#0F6142',lt:'#D7F5E7',band:'#2FB37A'},
+  read:{label:'Reading',short:'Reading',icon:'📖',color:'#157F54',dk:'#0F6142',lt:'#D7F5E7',band:'#2FB37A'},
   sci:{label:'Science',short:'Science',icon:'🔬',color:'#D35400',dk:'#9A3C00',lt:'#FFE6D3',band:'#FF8A3D'},
   write:{label:'Writing',short:'Writing',icon:'✍️',color:'#C9367C',dk:'#93235A',lt:'#FDE2EF',band:'#E8559A'},
 };

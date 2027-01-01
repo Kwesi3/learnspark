@@ -7,8 +7,16 @@ browser on the device they use.
 
 ## What's inside
 
-- **Learn:** SmartScore practice for every SOL skill in Math, Reading, Science, Writing,
+- **Learn:** SmartScore practice for SOL skills in Math, Reading, Science, Writing,
   and History & Social Science, with lessons, worked examples, pictures, and mistake review.
+  The in-app **What’s covered** page (About → See every skill and code, or `#/coverage`) lists the
+  exact number of skills per grade and subject, with each skill’s standard code.
+  - **Reading and Writing (2024 English SOL):** 200 new skills across Grades 1–8 (on top of the original strand skills), one per sub-standard
+    where the code letter is known (for example 4.RV.1.H Context Clues, 6.LU.1.E Lie/Lay & Sit/Set).
+    Each has Warm-up, Core and ★ Challenge questions, a hint, an explanation of the answer and of the
+    wrong choice picked, worked examples, and a study guide. They are tested to give 70 different
+    questions in a row without a repeat. Writing includes sentence building, paragraph ordering, and
+    short writing with a word bank (checked for capitals, end marks, complete sentences and bank words).
   - Over 1,200 written questions and 350 math question patterns on top of the originals, so practice rarely repeats.
   - **Challenge questions** (gold star) appear as the SmartScore rises, or any time with the Challenge switch, and earn bonus XP.
   - Grades 1–3: 2023 Math SOL, phonics and reading (2024 English strands), science, and history & social science.
