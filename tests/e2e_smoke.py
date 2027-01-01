@@ -40,6 +40,9 @@ STEPS = [
     ('checks', "renderChecks()"),
     ('report-pdf', "renderReport();savePDF()"),
     ('settings-a11y', "closeSheet();openSettings()"),
+    ('pack', "openPack()"),
+    ('pack-key', "GATE_OK_UNTIL=Date.now()+60000;pkKey()"),
+    ('feedback', "openFeedback()"),
 ]
 
 

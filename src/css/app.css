@@ -858,3 +858,12 @@ html.a-still *{transition:none!important;scroll-behavior:auto!important}
 #qrNote[aria-invalid="true"]{border-color:#B91C1C;outline:2px solid #FCA5A5}
 #sheet .btn-pri:disabled{opacity:.5;cursor:not-allowed}
 .wk-bar{background:none;border-bottom:2px solid #CBD5E1;border-radius:0}.wk-empty .wk-v{color:#475569}.wk-empty .wk-a{color:#475569;font-weight:600;font-size:.68rem}
+/* after the parent test: practice pack, sticky notices, feedback */
+.pk-list{margin:6px 0 10px;padding-left:1.2em}.pk-list li{margin:4px 0}.pk-list small{color:#475569;margin-left:4px}
+.pk-head{border-bottom:3px solid #1B2A4A;padding-bottom:10px}.pk-title{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.pk-title b{font-size:1.35rem}.pk-title span{color:#475569}
+.pk-dir{margin-top:8px;font-size:.92rem;border:1px solid #CBD5E1;border-radius:8px;padding:8px 10px;background:#F8FAFC}
+.pk-sec{break-inside:auto;margin-top:14px}.pk-sh{font-size:1rem;margin:10px 0 4px;padding:4px 8px;background:#EEF2F7;border-left:4px solid #1B2A4A;break-after:avoid}
+.note-box.note-stick{position:sticky;z-index:40;pointer-events:none}.note-box.note-stick .note-inline{pointer-events:none;box-shadow:0 4px 12px rgba(15,23,42,.12)}.note-box.note-stick .note-x{pointer-events:auto}
+.coin-open{color:#334155}
+.fb-pre{white-space:pre-wrap;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px;font:inherit;font-size:.88rem;color:#1E293B}
+a.fb-go{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
