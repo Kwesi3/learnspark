@@ -16,7 +16,7 @@ async def run(show_all):
     found = {}
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        for name, opts in [('desktop', {'viewport': {'width': 1366, 'height': 900}}), ('phone', p.devices['Pixel 7'])]:
+        for name, opts in [('desktop', {'viewport': {'width': 1366, 'height': 900}}), ('phone', p.devices['Pixel 7']), ('phone+settings', p.devices['Pixel 7'])]:
             ctx = await b.new_context(**opts)
             pg = await ctx.new_page()
             await pg.goto('http://127.0.0.1:%d/index.html' % PORT)
@@ -24,6 +24,8 @@ async def run(show_all):
             for step, js in SCREENS:
                 if step == 'dashboard':
                     await pg.evaluate(NEW % 4)
+                    if name == 'phone+settings':   # dyslexia font, larger text, high contrast, calm, reduce motion all on
+                        await pg.evaluate("ST.settings.dys=ST.settings.big=ST.settings.hc=ST.settings.calm=ST.settings.still=true;save();applyA11y()")
                 if js:
                     await pg.evaluate(js)
                 await pg.wait_for_timeout(250)

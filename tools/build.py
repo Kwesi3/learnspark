@@ -18,7 +18,7 @@ import base64, json, os, shutil, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC, DIST = os.path.join(ROOT, 'src'), os.path.join(ROOT, 'dist')
-CSS_ORDER = ['reader.css', 'images.css', 'app.css']
+CSS_ORDER = ['reader.css', 'images.css', 'fonts.css', 'app.css']
 
 
 def read(p):

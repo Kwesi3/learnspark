@@ -36,6 +36,10 @@ STEPS = [
     ('search', "ST.tab='learn';renderDash();document.getElementById('ssHome').value='fractions';searchRun('ssHome',null)"),
     ('new-story', "openBook(STORIES.find(s=>s.id==='garden').id)"),
     ('summary', "beginPractice('math',skillsFor('math')[0].code);record(true,null,'');endSession()"),
+    ('accessibility', "renderA11y()"),
+    ('checks', "renderChecks()"),
+    ('report-pdf', "renderReport();savePDF()"),
+    ('settings-a11y', "closeSheet();openSettings()"),
 ]
 
 
