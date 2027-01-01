@@ -93,7 +93,7 @@ const ACH=[
   {id:'q250',ic:'📚',label:'Bookworm',d:'Answer 250 questions',t:()=>ST.totalQ>=250},
   {id:'streak5',ic:'🔥',label:'On Fire',d:'5 correct in a row',t:()=>ST.bestStreak>=5},
   {id:'streak10',ic:'⚡',label:'Unstoppable',d:'10 correct in a row',t:()=>ST.bestStreak>=10},
-  {id:'m1',ic:'🏅',label:'First Mastery',d:'Master a skill (SmartScore 100)',t:()=>totalMastered()>=1},
+  {id:'m1',ic:'🏅',label:'First Mastery',d:'Master a skill (SmartScore 90+ on two different days)',t:()=>totalMastered()>=1},
   {id:'m5',ic:'🥈',label:'Skill Builder',d:'Master 5 skills',t:()=>totalMastered()>=5},
   {id:'m10',ic:'🥇',label:'Skill Champion',d:'Master 10 skills',t:()=>totalMastered()>=10},
   {id:'goal',ic:'🎯',label:'Goal Getter',d:'Reach your daily goal',t:()=>todayQ()>=ST.dailyGoal},

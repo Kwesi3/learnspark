@@ -41,7 +41,7 @@ STEPS = [
     ('report-pdf', "renderReport();savePDF()"),
     ('settings-a11y', "closeSheet();openSettings()"),
     ('pack', "openPack()"),
-    ('pack-key', "GATE_OK_UNTIL=Date.now()+60000;pkKey()"),
+    ('pack-key', "PK.key=true;pkScreen()"),
     ('feedback', "openFeedback()"),
 ]
 
