@@ -258,8 +258,9 @@ function solCorrectText(q){
 
 // ── drawing helpers ──
 function solKeypad(id,keys){
-  keys=keys||['7','8','9','⌫','4','5','6','/','1','2','3','−','0','.','space'];
-  return `<div class="kp" role="group" aria-label="Number keypad">${keys.map(k=>`<button class="kp-k${k==='⌫'?' kp-bs':''}" onclick="solKey('${id}','${k}')" aria-label="${k==='⌫'?'Delete':k==='space'?'Space':k==='/'?'Fraction bar':k==='−'?'Negative sign':k}">${k==='space'?'␣':k}</button>`).join('')}</div>`;
+  // standard keypad order: 1-2-3 on top, 0 at the bottom
+  keys=keys||['1','2','3','⌫','4','5','6','/','7','8','9','−','.','0','space'];
+  return `<div class="kp${keys.length===12?' kp3':''}" role="group" aria-label="Number keypad">${keys.map(k=>k===''?'<span class="kp-gap" aria-hidden="true"></span>':`<button class="kp-k${k==='⌫'?' kp-bs':''}" onclick="solKey('${id}','${k}')" aria-label="${k==='⌫'?'Delete':k==='space'?'Space':k==='/'?'Fraction bar':k==='−'?'Negative sign':k}">${k==='space'?'␣':k}</button>`).join('')}</div>`;
 }
 function solKey(id,k){const el=document.getElementById(id);if(!el||el.disabled)return;
   if(k==='⌫')el.value=el.value.slice(0,-1);else el.value+=(k==='space'?' ':k);

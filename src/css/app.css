@@ -792,3 +792,26 @@ button.cl-row.cl-link:hover b{color:var(--cblue)}
 .side-rule{margin-top:6px;font-size:.78rem;color:#334155;text-align:center;line-height:1.35}.side-rule small{display:block;color:#64748B}
 .rule-dots{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}.rule-dots i{width:10px;height:10px;border-radius:50%;border:2px solid #94A3B8;display:inline-block}.rule-dots i.on{background:#F59E0B;border-color:#D97706}
 .cl-why{text-transform:none;letter-spacing:0;font-weight:600}
+/* Phase 4: kid experience */
+.skill-learn{width:auto;min-width:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 6px;font-size:1.1rem;color:#1B2A4A}
+.skill-learn span{font-size:.72rem;font-weight:800;line-height:1.15;text-align:center}
+.sk-status{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:.8rem;font-weight:700;color:#475569}
+.sk-bar{display:inline-block;width:64px;height:8px;border-radius:99px;background:#E2E8F0;overflow:hidden}.sk-bar i{display:block;height:100%}
+.sk-go{margin-left:auto;flex-shrink:0;font-weight:800;color:#1B2A4A;font-size:.9rem;padding-left:8px}
+@media(max-width:640px){.sk-go{display:none}.skill-learn{min-width:64px}}
+.ss{margin:14px 0}.ss-l{display:flex;align-items:center;gap:8px;font-weight:800;color:#1B2A4A;margin-bottom:8px}
+.ss-in{width:100%;font:inherit;font-size:1rem;padding:12px 14px;border:2px solid #CBD5E1;border-radius:12px;background:#fff}.ss-in:focus{outline:3px solid #93C5FD;border-color:#2F6FE0}
+.ss-count{margin:8px 2px 4px;font-size:.88rem;color:#475569;min-height:1em}
+.ss-res{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ss-row{width:100%;display:flex;align-items:center;gap:10px;text-align:left;font:inherit;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;cursor:pointer}
+.ss-row:hover{border-color:#94A3B8}.ss-chip{font-size:.72rem;font-weight:800;padding:3px 8px;border-radius:999px;flex-shrink:0}
+.ss-t{flex:1;min-width:0;display:flex;flex-direction:column}.ss-t small{color:#64748B}.ss-go{font-weight:800;color:#2F6FE0;flex-shrink:0}
+.celebrate{display:flex;gap:10px;align-items:center;margin-top:10px;padding:8px 12px;border-radius:12px;background:#FFF7E6;border:1px solid #FDE7B0;color:#1B2A4A;font-size:.92rem}
+.celebrate .cb-i{font-size:1.4rem;line-height:1}.celebrate .cb-i img,.celebrate .cb-i svg{width:28px;height:28px}
+.dp-step.dp-next .dp-go{border-color:#2F6FE0;background:#EFF5FF;box-shadow:0 0 0 3px #BFDBFE}
+.dp-here{display:inline-block;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#fff;background:#2F6FE0;border-radius:999px;padding:2px 8px;margin-bottom:3px}
+.dp-b .dp-here+b{display:block}
+/* toasts never cover the top bar or stats: they sit at the bottom, above the phone menu */
+.ach{top:auto!important;bottom:24px}
+@media(max-width:900px){.ach{bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
+.kp.kp3{grid-template-columns:repeat(3,1fr);max-width:280px}.kp-gap{display:block}

@@ -25,6 +25,6 @@ for(const grade of [2,4,6]){
  const st0=w.eval('ST.stars');w.eval('ST.tab="learn";renderDash()');
  d.querySelectorAll('.dp-step.done').length===d.querySelectorAll('.dp-step').length&&w.eval('ST.extras.daily.bonus')&&w.eval('ST.stars')===st0+2?ok(`grade ${grade}: all steps done → +2 stars bonus once`):bad('all done');
  w.eval('ST.tab="learn";renderDash()');w.eval('ST.stars')===st0+2?0:bad('bonus twice');
- w.switchTab('arcade');d.querySelector('.fs-promo')?ok(`grade ${grade}: Fact Sprint card in Arcade`):bad('arcade promo');
+ w.switchTab('arcade');(!!d.querySelector('.fs-promo'))===(grade<=5)?ok(`grade ${grade}: Fact Sprint card ${grade<=5?'in':'not in'} Arcade`):bad('arcade promo');
 }
 console.log(fail?`FAILED ${fail}`:'ALL PASSED');process.exit(0);

@@ -22,7 +22,7 @@ const DQ_POOL=[
   {id:'win2',kind:'extra',t:'Win 2 Spark Quest battles',ic:'⚔️',ev:'win',n:2,coins:8}];
 function dqSeed(str){let h=2166136261;for(const ch of str)h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;return ()=>{h=Math.imul(h^(h>>>15),2246822507)>>>0;h=Math.imul(h^(h>>>13),3266489909)>>>0;return ((h^=h>>>16)>>>0)/4294967296;};}
 function dqStore(){const x=ST.extras||(ST.extras={});const d=x.dq||(x.dq={day:'',list:[],streak:0,lastDay:'',bonus:false,total:0});const k=todayKey();
-  if(d.day!==k){const r=dqSeed(k+(ST.name||'')),here=new Set(qSpellsHere().map(s=>'spell:'+s.s)),ok=q=>!q.ev.startsWith('spell:')||here.has(q.ev);
+  if(d.day!==k){const r=dqSeed(k+(ST.name||'')),here=new Set(qSpellsHere().map(s=>'spell:'+s.s)),ok=q=>(!q.ev.startsWith('spell:')||here.has(q.ev))&&(q.ev!=='sprint'||fsGradeOk());
     const pickOne=(kind,not)=>{const c=DQ_POOL.filter(q=>q.kind===kind&&ok(q)&&!not.some(n=>n.ev===q.ev));return c[Math.floor(r()*c.length)];};
     const a=pickOne('quest',[]),b=pickOne('learn',[a]),c=pickOne('extra',[a,b]);
     d.day=k;d.list=[a,b,c].filter(Boolean).map(q=>({id:q.id,p:0,claimed:false}));d.bonus=false;}

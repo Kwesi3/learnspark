@@ -33,6 +33,9 @@ STEPS = [
     ('compose', "beginPractice('write',skillsFor('write').find(s=>ELA[s.gen]&&ELA[s.gen].fams.includes('compose')).code);(()=>{const q=Object.assign(EF.compose.gen(ST.grade,2),{sol:'x',badge:'Write'});SESSION.q=q;SESSION.answered=false;const b=document.getElementById('actBody');b.innerHTML='';renderQuestion(q,b);document.getElementById('cpText').value='First, i wrote this. Then I checked it.';checkCompose();})()"),
     ('ela-guide', "openLesson('write',skillsFor('write').find(s=>s.ela).code)"),
     ('coverage', "renderCoverage()"),
+    ('search', "ST.tab='learn';renderDash();document.getElementById('ssHome').value='fractions';searchRun('ssHome',null)"),
+    ('new-story', "openBook(STORIES.find(s=>s.id==='garden').id)"),
+    ('summary', "beginPractice('math',skillsFor('math')[0].code);record(true,null,'');endSession()"),
 ]
 
 

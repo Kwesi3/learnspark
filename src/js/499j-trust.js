@@ -39,10 +39,12 @@ renderDash=function(){const out=_rdRT2.apply(this,arguments);const t=[...documen
 
 // ═══ Grown-up gate ═══
 var GATE_OK_UNTIL=0;
-function grownUpGate(why,onPass){if(Date.now()<GATE_OK_UNTIL)return onPass();closeSheet();
-  const el=document.createElement('div');el.className='sheet-wrap';el.id='sheet';el.onclick=e=>{if(e.target===el)el.remove();};
+// onBack: where Cancel/Close goes (for example back to Settings) instead of closing everything
+function sheetBack(onBack){closeSheet();if(onBack)onBack();}
+function grownUpGate(why,onPass,onBack){if(Date.now()<GATE_OK_UNTIL)return onPass();closeSheet();window.__gateBack=onBack||null;
+  const el=document.createElement('div');el.className='sheet-wrap';el.id='sheet';el.onclick=e=>{if(e.target===el)sheetBack(onBack);};
   el.innerHTML=`<div class="sheet gate" role="dialog" aria-modal="true" aria-labelledby="gateH">
-    <div class="sheet-h" id="gateH">🔒 Grown-ups only <button class="icon-btn" onclick="closeSheet()" aria-label="Close">✕</button></div>
+    <div class="sheet-h" id="gateH">🔒 Grown-ups only <button class="icon-btn" onclick="sheetBack(window.__gateBack)" aria-label="Close">✕</button></div>
     <p>${why}</p><p class="muted">A grown-up can press and hold the button for 2 seconds. (Keyboard: hold Enter or Space.)</p>
     <button class="btn btn-pri gate-hold" id="gateBtn"><span class="gate-fill"></span><span class="gate-t">Press and hold</span></button></div>`;
   document.body.appendChild(el);const b=document.getElementById('gateBtn');let t=null;
@@ -57,14 +59,14 @@ function undoRestore(){const u=undoGet();if(!u)return;PROFILES.list[u.id]=u.prof
   activateProfile(u.id);toast('↩️','Restored',`${u.name}'s progress is back`);renderDash();}
 function undoBar(msg){const old=document.getElementById('undoBar');if(old)old.remove();const d=document.createElement('div');d.id='undoBar';d.className='undo-bar';d.setAttribute('role','status');
   d.innerHTML=`<span>${msg}</span><button onclick="undoRestore();this.parentNode.remove()">Undo</button>`;document.body.appendChild(d);setTimeout(()=>d.remove(),20000);}
-function dangerSheet(title,body,yes,onYes){closeSheet();const el=document.createElement('div');el.className='sheet-wrap';el.id='sheet';el.onclick=e=>{if(e.target===el)el.remove();};
+function dangerSheet(title,body,yes,onYes,onBack){closeSheet();window.__dzBack=onBack||null;const el=document.createElement('div');el.className='sheet-wrap';el.id='sheet';el.onclick=e=>{if(e.target===el)sheetBack(onBack);};
   el.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dzH"><div class="sheet-h" id="dzH">${title}</div><p>${body}</p>
     <div class="sheet-acts"><button class="btn btn-sec" onclick="syncSave()">⬇ Save a backup file first</button><div id="syncOut"></div>
-      <button class="btn btn-danger" id="dzYes">${yes}</button><button class="btn btn-sec" onclick="closeSheet()">Cancel</button></div></div>`;
+      <button class="btn btn-danger" id="dzYes">${yes}</button><button class="btn btn-sec" id="dzNo" onclick="sheetBack(window.__dzBack)">Cancel</button></div></div>`;
   document.body.appendChild(el);document.getElementById('dzYes').onclick=()=>{closeSheet();onYes();};}
 const _resetL=resetLearner,_deleteL=deleteLearner;
-resetLearner=function(){const name=ST.name;grownUpGate(`Resetting erases all of ${esc(name)}'s progress on this device.`,()=>dangerSheet(`Reset ${esc(name)}'s progress?`,
-  `Scores, stars, coins and history will start over. You can save a backup file first, and you can undo this for 24 hours.`,'Reset progress',()=>{undoSave('reset');window.__ok=1;try{_resetL();}finally{window.__ok=0;}undoBar(`${esc(name)}'s progress was reset.`);}));};
+resetLearner=function(){const name=ST.name;const back=document.getElementById('sheet')?()=>openSettings():null;grownUpGate(`Resetting erases all of ${esc(name)}'s progress on this device.`,()=>dangerSheet(`Reset ${esc(name)}'s progress?`,
+  `Scores, stars, coins and history will start over. You can save a backup file first, and you can undo this for 24 hours.`,'Reset progress',()=>{undoSave('reset');window.__ok=1;try{_resetL();}finally{window.__ok=0;}undoBar(`${esc(name)}'s progress was reset.`);},back),back);};
 deleteLearner=function(){const name=ST.name;grownUpGate(`Deleting removes ${esc(name)} and all progress from this device.`,()=>dangerSheet(`Delete ${esc(name)}?`,
   `The learner and all progress will be removed. You can save a backup file first, and you can undo this for 24 hours.`,'Delete learner',()=>{undoSave('delete');window.__ok=1;try{_deleteL();}finally{window.__ok=0;}undoBar(`${esc(name)} was deleted.`);}));};
 const _openSyncG=openSync;

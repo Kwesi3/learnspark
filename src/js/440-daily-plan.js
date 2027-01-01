@@ -3,6 +3,8 @@
 // ---------- Fact Sprint ----------
 const FS_N=20;
 function fsStore(){const x=ST.extras||(ST.extras={});return x.facts||(x.facts={f:{},runs:[]});}
+// Fact Sprint is offered only where those facts are grade-level work (Grades 2–5)
+function fsGradeOk(){return ST.grade>=2&&ST.grade<=5;}
 function fsKind(){return ST.grade<=2?'add':'mul';}
 function fsMax(){return ST.grade<=1?10:ST.grade===2?20:ST.grade===3?10:12;}
 function fsAll(){const out=[],k=fsKind(),M=fsMax();
@@ -28,7 +30,7 @@ function fsDraw(){const f=FS.qs[FS.i];FS.t0=Date.now();
   const c=document.getElementById('fsCard');if(!c)return;
   c.innerHTML=`<div class="fs-prog"><i style="width:${FS.i/FS.qs.length*100}%"></i></div><div class="fs-n">${FS.i+1} / ${FS.qs.length}</div>
     <div class="fs-fact" aria-live="polite">${f.t} = <input id="fsIn" class="ti-in fs-in" type="text" ${(window.matchMedia&&matchMedia('(pointer:coarse)').matches)?'inputmode="none"':'inputmode="numeric"'} autocomplete="off" aria-label="Answer for ${f.t}"></div>
-    <div class="fs-fb" id="fsFb"></div>${solKeypad('fsIn',['7','8','9','⌫','4','5','6','0','1','2','3'])}`;
+    <div class="fs-fb" id="fsFb"></div>${solKeypad('fsIn',['1','2','3','4','5','6','7','8','9','','0','⌫'])}`;
   const el=document.getElementById('fsIn');el.addEventListener('input',fsInput);el.addEventListener('keydown',e=>{if(e.key==='Enter')fsSubmit();});
   if(!(window.matchMedia&&matchMedia('(pointer:coarse)').matches))el.focus();
 }
@@ -113,7 +115,7 @@ renderTab=function(){_rtDP.apply(this,arguments);
 // Fact Sprint in the Arcade
 const _rtArc=renderTab;
 renderTab=function(){_rtArc.apply(this,arguments);
-  if(ST.tab!=='arcade')return;const c=document.getElementById('tabContent');const head=c&&c.querySelector('.cl-pagehead');if(!head)return;
+  if(ST.tab!=='arcade'||!fsGradeOk())return;const c=document.getElementById('tabContent');const head=c&&c.querySelector('.cl-pagehead');if(!head)return;
   const best=fsStore().runs.filter(r=>r.k===fsKind()&&r.c===FS_N).reduce((m,r)=>Math.min(m,r.sec),Infinity);
   head.insertAdjacentHTML('afterend',`<button class="cl-panel fs-promo" onclick="startFactSprint()"><span class="fs-big" aria-hidden="true">⚡</span>
     <span><b>Fact Sprint</b><small>${fsKind()==='add'?'Addition & subtraction':'Times tables & division'} · ${isFinite(best)?'Best: '+clock(best):'Set your first record'}</small></span><span class="cl-btn">Play</span></button>`);

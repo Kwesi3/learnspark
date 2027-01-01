@@ -291,14 +291,17 @@ function openSubject(subj,filter){
   const sk=skillsFor(subj);
   const keep=st=>{const r=getSkill(subj,st.code);const n=r?r.n:0,sc=r?r.score:0;
     return _filter==='all'||(_filter==='todo'&&!n)||(_filter==='doing'&&n&&!mastR(r))||(_filter==='done'&&mastR(r));};
-  const row=st=>{const r=getSkill(subj,st.code);const n=r?r.n:0,sc=r?r.score:0;const lv=level(sc,n,mastR(r));
+  // one button to practice, one labeled button to learn first; status in words (no bare numbers)
+  const row=st=>{const r=getSkill(subj,st.code);const n=r?r.n:0,sc=r?r.score:0;const m=mastR(r);const lv=level(sc,n,m);
+    const hasSG=typeof STUDY!=='undefined'&&STUDY[st.gen];const status=!n?'Not started':m?'Mastered':`${lv.t} · SmartScore ${sc} of 100 · ${n} answered`;
     return `<div class="skill">
-      <button class="skill-main" onclick="startSkill('${subj}','${st.code}')">
-        <span class="sk-thumb">${art(skArt(subj,st.code),1)}</span>${ring(sc,52,s.color,undefined,mastR(r))}
-        <span class="skill-info"><span class="skill-code" style="background:${s.lt};color:${s.dk}">SOL ${st.code}</span>${typeof STUDY!=='undefined'&&STUDY[st.gen]?`<span class="sg-badge">📘 Study guide${sgDone(st.gen)?' ✓':''}</span>`:''}
-        <span class="skill-name">${st.name}</span><span class="skill-desc">${st.desc}</span></span>
-        <span class="lv ${lv.cls}">${lv.t}</span></button>
-      <button class="skill-learn" onclick="openLesson('${subj}','${st.code}')" title="Learn it first" aria-label="${typeof STUDY!=='undefined'&&STUDY[st.gen]?'Study guide':'Lesson'} for ${esc(st.name)}">${ic('lesson')}</button>
+      <button class="skill-main" onclick="startSkill('${subj}','${st.code}')" aria-label="${n&&!m?'Continue':'Start'} ${esc(st.name)}. SOL ${st.code}. ${status}.">
+        <span class="sk-thumb">${art(skArt(subj,st.code),1)}</span>
+        <span class="skill-info"><span class="skill-code" style="background:${s.lt};color:${s.dk}">SOL ${st.code}</span>
+        <span class="skill-name">${st.name}</span><span class="skill-desc">${st.desc}</span>
+        <span class="sk-status">${n?`<span class="sk-bar" aria-hidden="true"><i style="width:${m?100:sc}%;background:${m?'#F59E0B':s.color}"></i></span>`:''}${m?ic('medal')+' ':''}${status}</span></span>
+        <span class="sk-go" aria-hidden="true">${n&&!m?'Continue':'Start'} ›</span></button>
+      <button class="skill-learn" onclick="openLesson('${subj}','${st.code}')" aria-label="${hasSG?'Study guide':'Lesson'} for ${esc(st.name)}">${ic('lesson')}<span>${hasSG?'Study guide'+(sgDone(st.gen)?' ✓':''):'Lesson'}</span></button>
     </div>`;};
   let body='';
   if(subj==='math'){
@@ -720,7 +723,7 @@ function openSettings(){
 }
 function setGoal(g,btn){ST.dailyGoal=g;save();btn.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===btn));}
 function toggleSet(k,btn){const cur=k==='readAloud'?ST.settings[k]!==false:!!ST.settings[k];ST.settings[k]=!cur;save();btn.classList.toggle('on',!cur);}
-function closeSheet(){const s=document.getElementById('sheet');if(s)s.remove();}
+function closeSheet(){document.querySelectorAll('#sheet').forEach(s=>s.remove());}
 function resetLearner(){
   if(!window.__ok){return inPageConfirm(`Reset all of ${ST.name}'s progress? This can't be undone.`,'Reset progress',()=>{window.__ok=1;resetLearner();window.__ok=0;});}
   const b=blankLearner(ST.name,ST.grade,ST.avatar);b.id=ST.id;b.dailyGoal=ST.dailyGoal;b.settings=ST.settings;

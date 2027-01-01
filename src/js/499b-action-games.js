@@ -9,12 +9,13 @@
 // ═══════════════════════════════════════════════════════════════
 const COIN={round:5,gameCap:40,start:25};
 function coinStore(){const x=ST.extras||(ST.extras={});
-  if(!x.coin)x.coin={bal:COIN.start,owned:['car_red','run_player','plane_red'],car:'red',runner:'player',plane:'red',gameDay:{},play:{},guides:{},limit:30,music:true,v:2};
+  if(!x.coin)x.coin={bal:COIN.start,owned:['car_red','run_player','plane_red'],car:'red',runner:'player',plane:'red',gameDay:{},play:{},guides:{},limit:15,music:true,v:2};
   const c=x.coin;
   if(c.v!==2){const m={fox:'player',panda:'female',tiger:'adventurer',robot:'soldier',unicorn:'soldier'};   // first version used emoji runners
     c.owned=[...new Set(c.owned.map(k=>k.startsWith('run_')?'run_'+(m[k.slice(4)]||'player'):k).concat(['run_player','plane_red']))];
     c.runner=m[c.runner]||c.runner||'player';if(!['player','female','adventurer','soldier'].includes(c.runner))c.runner='player';
     c.plane=c.plane||'red';if(c.music==null)c.music=true;c.v=2;}
+  if(!c.limitSet&&c.limit===30)c.limit=15;   // default daily game time is 15 minutes unless a grown-up chose otherwise
   return c;}
 function coinAdd(n,why){if(!n)return;const c=coinStore();c.bal=Math.max(0,c.bal+n);save();
   if(why)toast('🪙',`+${n} coins`,why);}
@@ -216,17 +217,17 @@ function agBindInput(cv){
     if(!s.done&&(Math.abs(dx)>34||Math.abs(dy)>34)&&AG.cd<=0&&AG.mod.swipe){s.done=true;AG.mod.swipe(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));}};
   cv.onpointerup=cv.onpointercancel=()=>{const s=AG.ptr;AG.ptr=null;if(!s||s.done||AG.cd>0)return;if(AG.mod.tap)AG.mod.tap({x:s.sx,y:s.sy});};
   cv.oncontextmenu=e=>e.preventDefault();}
-function agGrab(n,x,y){const left=coinGameLeft()-AG.got;AGS.play('coin',0.45);if(x!=null)agBurst(x,y,8,['#FFD166','#FFF3B0'],120,0.4,4);
+function agGrab(n,x,y){const left=Infinity;   // pickups are game points; no coin cap neededAGS.play('coin',0.45);if(x!=null)agBurst(x,y,8,['#FFD166','#FFF3B0'],120,0.4,4);
   if(left<=0){if(x!=null)agFloat(x,y,'Daily coin max','#fff');return;}const g=Math.min(n||1,left);AG.got+=g;if(x!=null)agFloat(x,y,'+'+g);
-  const el=document.getElementById('agCoins');if(el)el.textContent=coinStore().bal+AG.got;}
+  const el=document.getElementById('agCoins');if(el)el.textContent=coinStore().bal;}
 function agHit(x,y,big){AGS.play(big?'crash':'thud',0.9);AG.shake=big?1:0.6;agBurst(x,y,big?22:12,['#FFD166','#FF8A3D','#fff'],big?260:180,0.5,5,300);agPuff(x,y,big?6:3);
   try{if(navigator.vibrate)navigator.vibrate(big?160:80);}catch(e){}}
-function agEnd(){if(AG.over)return;AG.over=true;const id=AG.id,c=coinStore(),k=todayKey(),won=AG.got;c.gameDay[k]=(c.gameDay[k]||0)+won;c.bal+=won;
+function agEnd(){if(AG.over)return;AG.over=true;const id=AG.id,c=coinStore(),k=todayKey(),won=AG.got;c.gameDay[k]=(c.gameDay[k]||0)+won;   // coin pickups score points only: coins to spend come from learning
   const sc=Math.floor(AG.score);ST.gameHi=ST.gameHi||{};const best=ST.gameHi[AG.key]||0,isNew=sc>best&&sc>0;if(isNew)ST.gameHi[AG.key]=sc;save();
   AGS.stop();AGS.jingle(isNew?'win':'lose');
   setTimeout(()=>{if(AG.id!==id||!document.getElementById('agCv'))return;AG.run=false;cancelAnimationFrame(AG.raf);
     gameShellAG(`<div class="game-over"><div class="go-emoji">${isNew?'🏆':agPreview(AG.key)}</div><div class="go-t">${isNew?'New high score!':'Nice run!'}</div>
-      <div class="go-score">${sc}</div><div class="go-hi">Best ${Math.max(best,sc)} · 🪙 +${won} coins${coinGameLeft()<=0?' (that’s today’s game-coin limit — learning still earns coins!)':''}</div>
+      <div class="go-score">${sc}</div><div class="go-hi">Best ${Math.max(best,sc)} · 🪙 ${won} coin pickup${won===1?'':'s'} (game points — coins to spend come from learning)</div>
       <button class="game-play-btn" onclick="agEnter('${AG.key}')">🔄 Play again (🪙 ${COIN.round})</button>
       <div style="margin-top:14px"><button class="btn btn-sec" style="max-width:220px;margin:0 auto" onclick="agQuit()">Back to Arcade</button></div></div>`);
     if(isNew)confetti(innerWidth/2,innerHeight/3,60);},1100);}
@@ -382,5 +383,5 @@ const _rrAG=renderReport;
 renderReport=function(){_rrAG.apply(this,arguments);const tf=document.querySelector('.report .tf-card');if(!tf)return;const cs=coinStore();
   const mins=Math.round(playSecToday()/60);
   const body=!THINK_UNLOCK?`<p class="muted">Today: ${mins} min of action games · ${cs.bal} coins. Unlock above to change the daily limit.</p>`
-    :`<p class="muted">Today: ${mins} min played · ${cs.bal} coins. Limit for action games each day:</p><div class="tf-opts" role="radiogroup" aria-label="Daily game time">${[[15,'15 minutes'],[30,'30 minutes'],[45,'45 minutes'],[60,'1 hour'],[0,'No limit']].map(([v,t])=>`<button role="radio" aria-checked="${cs.limit===v}" class="tf-opt${cs.limit===v?' on':''}" onclick="coinStore().limit=${v};save();renderReport()">${t}</button>`).join('')}</div>`;
+    :`<p class="muted">Today: ${mins} min played · ${cs.bal} coins. Limit for action games each day:</p><div class="tf-opts" role="radiogroup" aria-label="Daily game time">${[[15,'15 minutes'],[30,'30 minutes'],[45,'45 minutes'],[60,'1 hour'],[0,'No limit']].map(([v,t])=>`<button role="radio" aria-checked="${cs.limit===v}" class="tf-opt${cs.limit===v?' on':''}" onclick="coinStore().limit=${v};coinStore().limitSet=1;save();renderReport()">${t}</button>`).join('')}</div>`;
   tf.insertAdjacentHTML('afterend',`<div class="rep-box tf-card ag-limit"><h2>🎮 Game time</h2>${body}</div>`);};

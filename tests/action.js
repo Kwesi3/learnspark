@@ -25,7 +25,7 @@ for(const k of ['roadrush','flyer','runner','derby']){
   err?bad(`${k} crashed: ${err}`):paid===5&&(s[0]>0||s[1])?ok(`${k}: costs 5 coins, ran 90 s of random play (score ${s[0]}, ${s[2]} coins grabbed, ended: ${s[1]})`):bad(`${k}: paid ${paid}, score ${s[0]}`);
   w.eval('AG.run=false;AG.over=false');}
 // daily game-coin cap
-w.eval("coinStore().gameDay[todayKey()]=40;AG.got=0;AG.over=false;agGrab(5)");w.eval('AG.got')===0?ok('coins from games stop at the daily cap (40)'):bad('game cap');
+{const b=w.eval('coinStore().bal');w.eval("AG.got=0;AG.over=false;agGrab(5);agEnd()");w.eval('coinStore().bal')===b?ok('coin pickups in games are points only; coins to spend come from learning'):bad('game cap');}
 // not enough coins / time limit
 w.eval("coinStore().bal=2;agEnter('roadrush')");w.document.body.textContent.includes('costs 5 coins')?ok('with too few coins, the game says how to earn more'):bad('no-coins message');
 w.eval("coinStore().bal=50;coinStore().limit=15;coinStore().play[todayKey()]=15*60;agEnter('roadrush')");w.document.body.textContent.includes('Game time is done')?ok('the daily time limit blocks new rounds'):bad('time limit');
