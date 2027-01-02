@@ -33,11 +33,12 @@ w.eval("coinStore().bal=50;coinStore().limit=15;coinStore().play[todayKey()]=15*
 w.eval("coinStore().bal=35;garageTap('car_blue')");const g=w.eval("[coinStore().bal,coinStore().car,coinStore().owned.includes('car_blue')]");
 g[0]===5&&g[1]==='blue'&&g[2]?ok('garage: buying the blue car costs 30 coins and equips it'):bad('garage '+g);
 // arcade shows the section; report shows the time card
-w.eval("history.replaceState(null,'','#/learn');renderDash();switchTab('arcade')");const nc=w.document.querySelectorAll('.ag-card').length;nc===4?ok('arcade lists the 4 action games'):bad('arcade cards: '+nc+' '+w.document.body.textContent.slice(0,200));
+w.eval("history.replaceState(null,'','#/learn');renderDash();switchTab('arcade')");const nc=w.document.querySelectorAll('.ag-card').length;nc===8?ok('arcade lists the 8 action games'):bad('arcade cards: '+nc+' '+w.document.body.textContent.slice(0,200));
 w.eval('renderReport()');w.document.querySelector('.ag-limit')?ok('parent report shows the game-time card'):bad('no game-time card');
 // back button returns to the Arcade and stops the game and music
-w.eval("coinStore().bal=20;coinStore().limit=0;agStart('roadrush');agQuit()");
-w.document.querySelector('.ag-sec')&&!w.eval('AG.run')?ok('the back button returns to the Arcade and stops the game'):bad('back button');
+w.eval("coinStore().bal=20;coinStore().limit=0;agStart('roadrush');AG.cd=0;agStep(120,1/60);AG.t=2;agQuit()");
+/Round ended early/.test(w.document.body.textContent)&&!w.eval('AG.run')?ok('leaving mid-round stops the game and shows “Round ended early” with the score saved'):bad('early exit screen');
+w.eval("agHomeFx()");w.document.querySelector('.ag-sec')&&!w.eval('AG.run')?ok('“Back to Arcade” returns to the Arcade'):bad('back button');
 // children who bought emoji runners in the first version keep a runner
 w.eval("ST.extras.coin.v=1;ST.extras.coin.owned=['car_red','run_fox','run_panda'];ST.extras.coin.runner='panda'");
 const mg=w.eval("[coinStore().runner,coinStore().owned.includes('run_female'),coinStore().owned.includes('plane_red')]");

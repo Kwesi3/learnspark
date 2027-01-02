@@ -43,6 +43,19 @@ STEPS = [
     ('pack', "openPack()"),
     ('pack-key', "PK.key=true;pkScreen()"),
     ('feedback', "openFeedback()"),
+    ('arcade-upgraded', "agHome&&(ST.tab='arcade',renderDash())"),
+    ('classic-intro', "launchGame('speedmath')"),
+    ('classic-play', "document.getElementById('playBtn').click();FX.wrong()"),
+    ('classic-early', "gExit()"),
+    ('ag-intro-tower', "coinStore().bal=50;agEnter('tower')"),
+    ('ag-play-tower', "document.getElementById('playBtn').click()"),
+    ('ag-early', "AG.t=3;agQuit()"),
+    ('balloon-play', "agHomeFx();agEnter('balloon');document.getElementById('playBtn').click();AG.cd=0"),
+    ('balloon-teach', "(()=>{const j=BP.balloons.findIndex(b=>b.o!==BP.q.ans);BP.lock=0;BP.pick(j);})()"),
+    ('wordrace-play', "agQuit();agHomeFx();agEnter('wordrace');document.getElementById('playBtn').click();AG.cd=0"),
+    ('maze-play', "agQuit();agHomeFx();coinStore().bal=50;agEnter('maze');document.getElementById('playBtn').click()"),
+    ('garage-stars', "agQuit();agHomeFx();openGarage()"),
+    ('fact-sprint-modes', "startFactSprint()"),
 ]
 
 
