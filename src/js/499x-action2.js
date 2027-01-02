@@ -19,9 +19,9 @@ Object.assign(AGAMES,{
   maze:{icon:'🧭',title:'Maze Runner',desc:'Find the exit, grab stars',grad:'linear-gradient(135deg,#14B8A6,#0F766E)',help:'Use the arrow keys, swipe, or the North/South/East/West buttons. Collect the stars and reach the flag. Each maze is bigger!'},
   balloon:{icon:'🎈',title:'Balloon Pop Math',desc:'Pop the right answer',grad:'linear-gradient(135deg,#EC4899,#BE185D)',free:true,learn:true,help:'Read the question, then pop the balloon with the right answer — tap it, press its number key, or use the answer buttons.'},
   wordrace:{icon:'🏁',title:'Word Racer',desc:'Spell words to race',grad:'linear-gradient(135deg,#6366F1,#4338CA)',free:true,learn:true,help:'Read the clue and tap (or type) the letters of the word in order. Every right letter moves your car. Beat the pace car to the finish!'}});
-const AG_HOWTO={roadrush:[['🏎️','Change lanes: tap a side or ← →'],['🚧','Dodge cars, cones and oil'],['🪙','Grab coin pickups (points)']],
+const AG_HOWTO={roadrush:[['🏎️','Change lanes: tap a side or ← →'],['🚧','Dodge cars, cones and oil'],['✨','Grab bonus pickups (points)']],
   flyer:[['✈️','Tap or Space to fly up'],['🪨','Fly through the gaps'],['⭐','Collect stars']],
-  runner:[['🏃','Tap or ↑ to jump (twice for double)'],['🐝','Swipe down or ↓ to slide'],['🪙','Grab the coins']],
+  runner:[['🏃','Tap or ↑ to jump (twice for double)'],['🐝','Swipe down or ↓ to slide'],['✨','Grab bonus pickups (points)']],
   derby:[['👆','Hold where you want to drive'],['💥','Bump cars off the arena'],['⏱','60-second rounds']],
   tower:[['🧱','A block slides across'],['👆','Tap or Space to drop it'],['🏙️','Stack it high — floors × 3 m']],
   maze:[['🧭','Arrows, swipe or N/S/E/W'],['⭐','Collect the stars'],['🏁','Reach the flag']],
@@ -130,12 +130,12 @@ const TB={init(){const W=AG.W,H=AG.H;this.bh=Math.max(22,Math.round(H/18));this.
   floors(){return this.stack.length-1;},
   summary(){const f=this.floors();return `🏙️ ${f} floor${f===1?'':'s'} × 3 m = <b>${f*3} m</b> tall · ${this.perfect} perfect drop${this.perfect===1?'':'s'}`;},
   draw(c){const W=AG.W,H=AG.H,g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#BFE3FF');g.addColorStop(1,'#FFF1D6');c.fillStyle=g;c.fillRect(0,0,W,H);
-    c.fillStyle='#7BC67E';c.fillRect(0,H-40+this.cam,W,40);const cols=['#F97316','#3B82F6','#22C55E','#EAB308','#A855F7','#EF4444'];
+    c.fillStyle='#7BC67E';c.fillRect(0,H-40+this.cam,W,40);const cols=(typeof TB_THEMES!=='undefined'&&TB_THEMES[coinStore().tower])||['#F97316','#3B82F6','#22C55E','#EAB308','#A855F7','#EF4444'];
     this.stack.forEach((b,i)=>{const y=this.y(i-1)-this.bh;if(i===0){c.fillStyle='#64748B';c.fillRect(b.x,this.y(-1),b.w,this.bh);return;}c.fillStyle=cols[i%cols.length];c.fillRect(b.x,this.y(i-1),b.w,this.bh-2);c.fillStyle='rgba(255,255,255,.35)';
       for(let wx=b.x+6;wx<b.x+b.w-10;wx+=18)c.fillRect(wx,this.y(i-1)+5,8,this.bh-12);void y;});
     for(const f of this.fall){c.fillStyle='rgba(100,116,139,.8)';c.fillRect(f.x,f.y,f.w,this.bh-2);}
     if(this.cur){c.fillStyle=cols[this.stack.length%cols.length];c.fillRect(this.cur.x,this.y(this.stack.length-1),this.cur.w,this.bh-2);}
-    c.fillStyle='#1B2A4A';c.font='800 16px system-ui,sans-serif';c.textAlign='left';c.fillText(`${this.floors()} floors × 3 m = ${this.floors()*3} m`,12,H-14);
+    c.fillStyle='#1B2A4A';c.font='800 16px system-ui,sans-serif';c.textAlign='left';c.fillText(`${this.floors()} floor${this.floors()===1?'':'s'} × 3 m = ${this.floors()*3} m`,12,H-14);
     if(AG.t<4){c.textAlign='center';c.font='700 18px system-ui';c.fillText('Tap to drop!',W/2,H*0.6);}}};
 
 // ════════════════ MAZE RUNNER ════════════════
@@ -163,7 +163,7 @@ const MZ={init(){this.hearts=null;this.stars=0;this.mazes=0;this.build(7);},
       if(y===this.n-1&&q.s){c.moveTo(X,Y+s);c.lineTo(X+s,Y+s);}if(x===this.n-1&&q.e){c.moveTo(X+s,Y);c.lineTo(X+s,Y+s);}}c.stroke();
     c.font=`${Math.floor(s*0.6)}px system-ui`;c.textAlign='center';c.textBaseline='middle';for(const t of this.items)c.fillText('⭐',ox+(t.x+.5)*s,oy+(t.y+.5)*s);
     c.fillText('🏁',ox+(this.ex+.5)*s,oy+(this.ey+.5)*s);c.fillStyle='#F97316';c.beginPath();c.arc(ox+(this.px+.5)*s,oy+(this.py+.5)*s,s*0.32,0,7);c.fill();
-    c.fillStyle='#134E4A';c.font='800 15px system-ui,sans-serif';c.fillText(`Exit is ${this.dir} · ⭐ ${this.items.length} left`,W/2,H-14);
+    c.fillStyle='#134E4A';c.font='800 15px system-ui,sans-serif';c.fillText(`Maze ${this.mazes+1} · Exit is ${this.dir} · ⭐ ${this.items.length} left`,W/2,H-14);
   }};
 
 // ════════════════ BALLOON POP MATH ════════════════

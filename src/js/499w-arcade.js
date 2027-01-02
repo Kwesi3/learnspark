@@ -320,7 +320,7 @@ renderTab=function(){const r=_rtArcW.apply(this,arguments);if(ST.tab!=='arcade')
   // weekly boss badge on SOL Quiz Battle
   const sq=host.querySelector('[onclick*="launchGame(\'solquiz\')"]');if(sq&&!sq.querySelector('.arc-boss')){const done=!!arcStore().boss[arcWeek()];sq.insertAdjacentHTML('beforeend',`<span class="arc-boss">${done?'👑 Weekly boss beaten':'👑 Weekly boss: +5 stars'}</span>`);}
   // sticker album
-  if(!host.querySelector('.arc-stk')){const a=arcStore();const keys=Object.keys(GAME_HOWTO).filter(k=>typeof gameForGrade!=='function'||gameForGrade(k));const got=keys.filter(k=>a.stk[k]&&a.stk[k].first).length;
+  if(!host.querySelector('.arc-stk')){const a=arcStore();const keys=Object.keys(GAME_HOWTO).filter(k=>typeof gameForGrade!=='function'||gameForGrade(k)).concat(typeof AGAMES!=='undefined'?Object.keys(AGAMES):[]);const got=keys.filter(k=>a.stk[k]&&a.stk[k].first).length;
     const anchor=host.querySelector('.coin-hist')||host.firstElementChild;const html=`<section class="cl-panel arc-stk" aria-label="Sticker collection"><h3>🎖️ Game stickers <small>${got} of ${keys.length}</small></h3>
       <div class="stk-row">${keys.map(k=>{const s=a.stk[k]||{};return `<span class="stk${s.first?' got':''}${s.lv5?' gold':''}" title="${esc(gameTitle(k))}${s.first?'':' — finish a round to earn it'}" aria-label="${esc(gameTitle(k))} sticker ${s.first?(s.lv5?'gold, earned':'earned'):'not earned yet'}">${gameIcon(k)}</span>`;}).join('')}</div>
       <p class="muted">Finish a round of a game to earn its sticker. Reach Level 5 in a math game for a gold one.</p></section>`;

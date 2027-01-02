@@ -129,12 +129,12 @@ function openGarage(){const c=coinStore();
 function garageTap(k){const c=coinStore(),g=GARAGE.find(x=>x.k===k);if(!g)return;
   if(c.owned.includes(k)){c[g.kind]=g.v;save();FX.click();return openGarage();}
   if(c.bal<g.c){toast('🪙','Not enough coins yet',`${g.n} costs ${g.c} coins — keep practicing!`);return;}
-  inPageConfirm(`Buy ${g.n} for ${g.c} coins?`,'Buy it',()=>{c.bal-=g.c;c.owned.push(k);c[g.kind]=g.v;save();FX.win();openGarage();});}
+  inPageConfirm(`Buy ${g.n} for ${g.c} coins?`,'Buy it',()=>{c.bal-=g.c;coinLog(-g.c,`Bought ${g.n} in the Garage`);c.owned.push(k);c[g.kind]=g.v;save();FX.win();openGarage();});}
 
 // ---- engine ----
 const AG={key:null,mod:null,raf:0,last:0,run:false,paused:false,keys:{},ptr:null,cv:null,cx:null,W:0,H:0,score:0,got:0,t:0,over:false,cd:0,shake:0,parts:[],floats:[],id:0};
 const AGAMES={
-  roadrush:{icon:'🏎️',title:'Road Rush',desc:'Dodge traffic, grab coins',grad:'linear-gradient(135deg,#E4573D,#B42318)',help:'Tap the left or right side (or use the arrow keys) to change lanes. Dodge the traffic, cones and oil, and grab coins. Three crashes and the race is over!'},
+  roadrush:{icon:'🏎️',title:'Road Rush',desc:'Dodge traffic, grab bonuses',grad:'linear-gradient(135deg,#E4573D,#B42318)',help:'Tap the left or right side (or use the arrow keys) to change lanes. Dodge the traffic, cones and oil, and grab bonus pickups for points. Three crashes and the race is over!'},
   flyer:{icon:'✈️',title:'Sky Flyer',desc:'Fly between the rocks',grad:'linear-gradient(135deg,#38BDF8,#1D4ED8)',help:'Tap (or press Space) to lift your plane. Fly through the gaps between the rocks and collect stars. Three bumps and you land!'},
   runner:{icon:'🏃',title:'Jungle Run',desc:'Jump and slide past critters',grad:'linear-gradient(135deg,#1D9A5B,#0B6E3A)',help:'Tap (or press Up) to jump — tap again in the air for a double jump. Swipe down (or press Down) to slide under bees and flies. Grab the coins!'},
   derby:{icon:'🚗',title:'Bumper Derby',desc:'Bump cars off the arena',grad:'linear-gradient(135deg,#E8B020,#B7791F)',help:'Hold your finger where you want to drive (or use the arrow keys). Bump the other cars off the arena, and don’t fall off yourself! Rounds last 60 seconds.'}};
@@ -200,7 +200,7 @@ function agBig(c,txt){c.save();c.font='900 84px system-ui,sans-serif';c.textAlig
   const s=1+(((AG.cd%1)+1)%1)*0.35;c.translate(AG.W/2,AG.H*0.42);c.scale(s,s);c.strokeText(txt,0,0);c.fillText(txt,0,0);c.restore();}
 function agHUD(c){c.save();c.fillStyle='rgba(15,23,42,.55)';agRound(c,8,8,112,34,12);c.fill();agRound(c,AG.W-112,8,104,34,12);c.fill();
   c.fillStyle='#fff';c.font='800 17px system-ui,sans-serif';c.textBaseline='middle';c.textAlign='left';c.fillText(`⭐ ${Math.floor(AG.score)}`,18,26);
-  spr(c,'i_coinGold',AG.W-92,25,26);c.textAlign='right';c.fillText(`+${AG.got}`,AG.W-18,26);
+  c.textAlign='right';c.font='800 15px system-ui,sans-serif';c.fillText(`Bonus +${AG.got}`,AG.W-18,26);
   if(AG.mod.hearts!=null){c.textAlign='center';c.font='22px system-ui';c.fillText('❤️'.repeat(Math.max(0,AG.mod.hearts))+'🤍'.repeat(Math.max(0,3-AG.mod.hearts)),AG.W/2,26);}c.restore();}
 function agPauseOverlay(c){c.save();c.fillStyle='rgba(0,0,0,.55)';c.fillRect(0,0,AG.W,AG.H);c.fillStyle='#fff';c.font='800 30px system-ui,sans-serif';c.textAlign='center';
   c.fillText('Paused',AG.W/2,AG.H/2-14);c.font='600 18px system-ui,sans-serif';c.fillText('Tap to keep playing',AG.W/2,AG.H/2+20);c.restore();}
@@ -230,7 +230,7 @@ function agEnd(){if(AG.over)return;AG.over=true;const id=AG.id,c=coinStore(),k=t
   AGS.stop();AGS.jingle(isNew?'win':'lose');
   setTimeout(()=>{if(AG.id!==id||!document.getElementById('agCv'))return;AG.run=false;cancelAnimationFrame(AG.raf);
     gameShellAG(`<div class="game-over"><div class="go-emoji">${isNew?'🏆':agPreview(AG.key)}</div><div class="go-t">${isNew?'New high score!':'Nice run!'}</div>
-      <div class="go-score">${sc}</div><div class="go-hi">Best ${Math.max(best,sc)} · 🪙 ${won} coin pickup${won===1?'':'s'} (game points — coins to spend come from learning)</div>
+      <div class="go-score">${sc}</div><div class="go-hi">Best ${Math.max(best,sc)} · Bonus pickups: ${won} (points only — coins to spend come from learning)</div>
       <button class="game-play-btn" onclick="agEnter('${AG.key}')">🔄 Play again (🪙 ${COIN.round})</button>
       <div style="margin-top:14px"><button class="btn btn-sec" style="max-width:220px;margin:0 auto" onclick="agQuit()">Back to Arcade</button></div></div>`);
     if(isNew)confetti(innerWidth/2,innerHeight/3,60);},1100);}
