@@ -100,7 +100,7 @@ const _mqELA=makeQ;
 makeQ=function(gen){return ELA[gen]?elaMake(gen):_mqELA.apply(this,arguments);};
 
 // ── study guide built from the skill's families ──
-function elaMC(S,fid){const f=EF[fid];for(let i=0;i<12;i++){let q=f.gen(S.g,2,(S.fams.find(x=>x.startsWith(fid+':'))||'').split(':')[1]);if(q.type==='mc'&&q.opts.length>=3)return q;}
+function elaMC(S,fid){const f=EF[fid];for(let i=0;i<60;i++){let q=f.gen(S.g,2,(S.fams.find(x=>x.startsWith(fid+':'))||'').split(':')[1]);if(q.type==='mc'&&q.opts.length>=3)return q;}
   if(f.check){const c=f.check(S.g);return eMC(c);}const alt=S.fams.map(x=>x.split(':')[0]).find(x=>x!==fid&&EF[x].gen);return alt?elaMC({...S,fams:[alt]},alt):null;}
 function elaGuide(gen){const S=ELA[gen];const ids=eUniq(S.fams.map(x=>x.split(':')[0]));const fs=ids.map(i=>EF[i]);
   const pages=[];const mk=(fid,h,p,steps)=>{const q=elaMC(S,fid);const ex=elaMC(S,fid);if(!q||!ex)return;
@@ -108,6 +108,7 @@ function elaGuide(gen){const S=ELA[gen];const ids=eUniq(S.fams.map(x=>x.split(':
   fs.forEach((f,i)=>mk(ids[i],f.teach.h,f.teach.p,f.teach.steps));
   const f0=fs[0],id0=ids[0];
   if(pages.length<3)mk(id0,'Climb the ladder',[`Practice starts with Warm-up questions, then Core, then ★ Challenge questions as your SmartScore grows.`,`Read every choice before you answer. Tap 💡 Hint if you are stuck—the hint never gives the answer away.`],f0.teach.steps);
+  for(let k=0;k<6&&pages.length<3;k++)mk(id0,pages.length<2?'Climb the ladder':'Check your thinking',pages.length<2?[`Practice starts with Warm-up questions, then Core, then ★ Challenge questions as your SmartScore grows.`,`Read every choice before you answer. Tap 💡 Hint if you are stuck—the hint never gives the answer away.`]:['Good readers and writers explain WHY. After you answer, read the explanation—even when you are right.','If you miss one, it goes to your review list so you can try it again later.'],f0.teach.steps);
   if(pages.length<3)mk(id0,'Check your thinking',['Good readers and writers explain WHY. After you answer, read the explanation—even when you are right.','If you miss one, it goes to your review list so you can try it again later.'],f0.teach.steps);
   const words=[];fs.forEach(f=>f.words.forEach(w=>{if(words.length<6&&!words.some(x=>x[0]===w[0]))words.push([w[0],w[1],w[2]||'']);}));
   const pads=[['evidence','words or details that support your answer','“The clue says…”'],['reread','read again slowly to check your thinking',''],['explain','tell why your answer is right','']];
